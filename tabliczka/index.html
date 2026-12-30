@@ -225,33 +225,6 @@
 .wyb.blok{display:grid;gap:.35rem;width:100%;min-height:0} .wyb.srodek{justify-content:center;text-align:center}
 .wyb.blok b{font-family:var(--dysp);font-size:1.2rem} .wyb.blok small{font-family:var(--font);font-weight:400;color:var(--szary);font-size:.85rem;line-height:1.35}
 
-  /* ---- STOP PO BŁĘDZIE (Wojtek 2026-09-12) -------------------------------------
-     Zła odpowiedź zatrzymuje grę: poprawna odpowiedź jest duża i widoczna, a dalej
-     idzie się dopiero przyciskiem. Zegar kolejnego pytania rusza po kliknięciu,
-     więc czytanie poprawnej odpowiedzi nic nie kosztuje. ------------------------- */
-  .poprawka{display:none;flex-direction:column;align-items:center;gap:.1rem;text-align:center;
-    background:var(--zle-tlo);border:2.5px solid var(--zle);border-radius:16px;padding:.6rem 1.2rem}
-  .gra.pauza .poprawka{display:flex}
-  .poprawka .et{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8A3A1C}
-  .poprawka .tr{font-family:var(--dysp);font-weight:800;line-height:1.05;color:#7A2E14;
-    font-size:clamp(2.1rem,9.5vw,3.4rem);word-break:break-word}
-  /* w pauzie to poprawna odpowiedź ma być największa — błędna schodzi na drugi plan */
-  .gra.pauza .odp{font-size:clamp(1.3rem,5.5vw,1.8rem);opacity:.65;border-bottom-width:2px}
-  .gra.pauza .dzialanie{font-size:clamp(1.6rem,7vw,2.2rem);opacity:.8}
-  .gra.pauza .info{font-size:.85rem}
-  .gra.pauza .klawiatura{display:none}
-  .dalej-blok{display:none;grid-template-columns:1fr 2.1fr;gap:.5rem;align-items:stretch;flex:0 0 auto}
-  .gra.pauza .dalej-blok{display:grid}
-  .dalej-blok .szk{width:100%;min-height:clamp(54px,10.5vh,78px)}
-  .dalej-blok #dalejBtn{font-size:clamp(1.15rem,5vw,1.55rem)}
-  .dalej-blok #dalejBtn[disabled]{opacity:.4;cursor:default}
-  .dalej-blok .szk[disabled]{opacity:.4;cursor:default}
-
-  /* Jak się do tego dojść — po KAŻDEJ złej odpowiedzi (Wojtek 2026-09-12) */
-  .poprawka .jak{font-family:var(--font);font-weight:500;font-size:.92rem;line-height:1.45;
-    color:#6B3A22;max-width:22rem;margin:.15rem auto 0;border-top:1.5px dashed rgba(122,46,20,.3);padding-top:.45rem}
-  .poprawka .jak b{font-weight:800;color:#7A2E14}
-  .poprawka .jak .krok{display:block}
 
   /* ---- aplikacja na telefonie: miejsce na zegar u góry i pasek u dołu ekranu ---- */
   .gora{padding-top:calc(.7rem + env(safe-area-inset-top,0px))}
@@ -262,24 +235,8 @@
   body.na-starcie .wroc{display:none}
   .gora{margin-bottom:.3rem}
   @media (max-width:899px){.start .tytul{font-size:min(1.9rem,6.9vw);white-space:nowrap}}
-  /* ---- po błędzie: przepisz poprawny wynik ---- */
-  .gra.pauza .karta{overflow:auto;justify-content:safe center}
-  .gra.pauza .klawiatura{display:grid} .gra.pauza .dalej-blok{display:none}
-  .gra.pauza.przepisane .klawiatura{display:none} .gra.pauza.przepisane .dalej-blok{display:grid}
-  .gra.pauza .dzialanie,.gra.pauza .info:empty,.gra.pauza .odp:empty{display:none}
-  .gra.pauza .odp{min-height:0;border:0;line-height:1.1}
-  .gra.pauza.czeka .kl:not([data-k="stop"]){opacity:.45}
-  .poprawka{padding:.45rem .9rem .6rem;width:100%}
-  .poprawka .tr{font-size:clamp(1.9rem,9vw,3rem)}
-  .poprawka .pet{font-family:var(--dysp);font-weight:700;color:var(--atrament);margin-top:.35rem}
-  .poprawka .przepis{font-family:var(--dysp);font-weight:800;font-size:1.9rem;line-height:1.15;min-height:1.25em;min-width:3.6ch;color:var(--atrament);background:#fff;border:2px solid var(--atrament);border-radius:12px}
-  .poprawka .przepis.dobra{color:var(--akcent-ciemny);border-color:var(--akcent)}
-  .poprawka .przepis.zla{border-color:var(--zle);animation:drgnij .3s}
-  @keyframes drgnij{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-  @media (max-height:700px){
-    .gra.pauza .kl{min-height:46px} .poprawka{padding:.3rem .7rem .4rem} .poprawka .tr{font-size:1.75rem}
-    .poprawka .jak{font-size:.85rem;line-height:1.3;padding-top:.25rem} .poprawka .pet{margin-top:.1rem} .poprawka .przepis{font-size:1.5rem}
-  }
+  /* ---- po błędzie: przez chwilę poprawny wynik w miejscu odpowiedzi (Wojtek 2026-12-30: bez osobnego ekranu) ---- */
+  .odp.poprawna{color:var(--zle);border-color:var(--zle)}
 </style>
 </head>
 <body class="na-starcie">
@@ -319,16 +276,12 @@
       <div class="dzialanie" id="dzialanie">7<span class="x">×</span>8</div>
       <div class="odp pusta" id="odp"></div>
       <div class="info" id="info"></div>
-      <div class="poprawka" id="poprawka"><span class="et">poprawna odpowiedź</span><span class="tr" id="poprawkaTresc"></span><span class="jak" id="poprawkaJak"></span><span class="pet">Przepisz wynik</span><span class="przepis" id="przepis"></span></div>
     </div>
     <div class="klawiatura" id="klawiatura">
       <button class="kl" type="button" data-k="1">1</button><button class="kl" type="button" data-k="2">2</button><button class="kl" type="button" data-k="3">3</button>
       <button class="kl" type="button" data-k="4">4</button><button class="kl" type="button" data-k="5">5</button><button class="kl" type="button" data-k="6">6</button>
       <button class="kl" type="button" data-k="7">7</button><button class="kl" type="button" data-k="8">8</button><button class="kl" type="button" data-k="9">9</button>
       <button class="kl cofnij" type="button" data-k="cofnij" aria-label="Skasuj">⌫</button><button class="kl" type="button" data-k="0">0</button><button class="kl pomin" type="button" data-k="stop">Przerwij</button>
-    </div>
-    <div class="dalej-blok" id="dalejBlok">
-      <button class="szk cichy" type="button" id="pauzaStop">Przerwij</button><button class="szk marker" type="button" id="dalejBtn">Następne →</button>
     </div>
   </section>
 
@@ -351,6 +304,7 @@
   var SERIA_BONUS = 0.1, SERIA_MAX = 0.5;   // każda kolejna dobra +10%, najwyżej +50%
   var KLASA = {1:0, 2:0, 10:0, 3:1, 4:1, 5:1, 6:2, 7:2, 8:2, 9:2};   // trudność czynnika
   var PARY_TRUDNE = ["6x7","6x8","6x9","7x8","7x9","8x9"];           // pary z dodatkowym +1
+  var PO_BLEDZIE_MS = 1100;     // tyle widać poprawny wynik po błędzie, potem gra sama idzie dalej
   var WOLNO_S = 4;              // średni czas ≥ 4 s = „wolno” na mapie
   // ==============================================
 
@@ -382,7 +336,7 @@
   odswiezGlosnik();
 
   function naStart(){
-    clearTimeout(timer); clearTimeout(timerMalo); clearTimeout(timerDalej); clearTimeout(timerNast); zablokowane = true; biezacy = null;
+    clearTimeout(timer); clearTimeout(timerMalo); clearTimeout(timerNast); zablokowane = true; biezacy = null;
     $("gra").className = "gra"; $("koniec").classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy();
   }
   // to samo pytanie od nowa, z pełnym zegarem (po okienku albo po powrocie do aplikacji)
@@ -394,13 +348,12 @@
     clearTimeout(timer); clearTimeout(timerMalo); clearTimeout(timerNast);
     pytaj({tytul:"Przerwać rundę?", tekst:"Punkty z tej rundy się nie zapiszą.", ok:"Przerwij", anuluj:"Gram dalej"}).then(function(t){
       if(t){ naStart(); return; }
-      if(wPauzie()) return;
       if(zablokowane) nastepne(); else ponowPytanie();
     });
   });
   // zegar nie biegnie, gdy aplikacja jest schowana
   document.addEventListener("visibilitychange", function(){
-    if(!wGrze() || wPauzie() || zablokowane || !biezacy || $("okno").classList.contains("otwarte")) return;
+    if(!wGrze() || zablokowane || !biezacy || $("okno").classList.contains("otwarte")) return;
     if(document.hidden){ clearTimeout(timer); clearTimeout(timerMalo); } else ponowPytanie();
   });
 
@@ -570,7 +523,7 @@
   }
 
   // ---------- stan rundy ----------
-  var kolejka = [], nr = 0, punkty = 0, seria = 0, wpis = "", biezacy = null, start = 0, timer = null, zablokowane = false, timerMalo = null, timerDalej = null, timerNast = null, przepisywanie = false;
+  var kolejka = [], nr = 0, punkty = 0, seria = 0, wpis = "", biezacy = null, start = 0, timer = null, zablokowane = false, timerMalo = null, timerNast = null;
   var dobre = 0, zle = 0, sumaCzas = 0, doPowtorki = {}, odpowiedzi = 0, rozmiarRundy = 0;
 
   function odswiezWynik(){ $("punkty").textContent = punkty; var s = $("seria"); s.hidden = seria < 2; s.textContent = "seria " + seria; }
@@ -585,31 +538,9 @@
   }
 
 
-  function kroki(){ return Array.prototype.slice.call(arguments).filter(Boolean)
-    .map(function(x){ return '<span class="krok">' + x + '</span>'; }).join(""); }
-  // Który czynnik ma najwygodniejszy trik — od najprostszego do najtrudniejszego.
-  var PORZADEK = [1, 10, 2, 5, 9, 4, 8, 3, 6, 7];
-  function jakMnozyc(a, b){
-    // b = czynnik z trikiem, a = ten drugi
-    if(PORZADEK.indexOf(a) < PORZADEK.indexOf(b)){ var p = a; a = b; b = p; }
-    var w = a * b;
-    if(b === 1)  return kroki("Cokolwiek razy 1 to <b>to samo</b>: " + a + " · 1 = <b>" + a + "</b>");
-    if(b === 10) return kroki("Razy 10 — po prostu <b>dopisz zero</b>: " + a + " → <b>" + w + "</b>");
-    if(b === 2)  return kroki("Razy 2 to <b>podwojenie</b>: " + a + " + " + a + " = <b>" + w + "</b>");
-    if(b === 5)  return kroki("Razy 5 to <b>połowa z razy 10</b>:", a + " · 10 = " + (a * 10), (a * 10) + " : 2 = <b>" + w + "</b>");
-    if(b === 9)  return kroki("Razy 9 to <b>razy 10 minus raz</b>:", a + " · 10 = " + (a * 10), (a * 10) + " − " + a + " = <b>" + w + "</b>",
-                              "Sprawdzenie: cyfry wyniku dają 9 (" + String(w).split("").join(" + ") + " = " + String(w).split("").reduce(function(s, c){ return s + (+c); }, 0) + ")");
-    if(b === 4)  return kroki("Razy 4 to <b>podwój dwa razy</b>:", a + " → " + (a * 2) + " → <b>" + w + "</b>");
-    if(b === 8)  return kroki("Razy 8 to <b>podwój trzy razy</b>:", a + " → " + (a * 2) + " → " + (a * 4) + " → <b>" + w + "</b>");
-    if(b === 3)  return kroki("Razy 3 to <b>podwój i dodaj raz</b>:", a + " · 2 = " + (a * 2), (a * 2) + " + " + a + " = <b>" + w + "</b>");
-    if(b === 6)  return kroki("Razy 6 to <b>razy 3, a potem podwój</b>:", a + " · 3 = " + (a * 3), (a * 3) + " · 2 = <b>" + w + "</b>");
-    return kroki("Razy 7 rozbij na <b>razy 5 plus razy 2</b>:", a + " · 5 = " + (a * 5), a + " · 2 = " + (a * 2),
-                 (a * 5) + " + " + (a * 2) + " = <b>" + w + "</b>");
-  }
-
   function nastepne(){
     if(!kolejka.length){ koniec(); return; }
-    biezacy = kolejka.shift(); nr++; wpis = ""; zablokowane = false; przepisywanie = false; $("gra").className = "gra aktywna"; clearTimeout(timerDalej);
+    biezacy = kolejka.shift(); nr++; wpis = ""; zablokowane = false; $("gra").className = "gra aktywna";
     $("nr").textContent = Math.min(nr, rozmiarRundy) + " / " + rozmiarRundy + (nr > rozmiarRundy ? " · powtórka" : "");
     $("pasek").style.width = Math.min(100, (nr - 1) / rozmiarRundy * 100) + "%";
     $("dopisek").textContent = nr > rozmiarRundy ? "jeszcze raz to" : nr <= 3 ? "rozgrzewka" : nr < rozmiarRundy - 3 ? "leci" : "końcówka";
@@ -632,7 +563,6 @@
   }
 
   function wpisz(c){
-    if(przepisywanie){ przepisz(c); return; }
     if(zablokowane) return;
     var poprawna = String(biezacy[0] * biezacy[1]);
     if(c === "cofnij"){ wpis = wpis.slice(0, -1); graj("klik-cofniecie.mp3", 0.35); }
@@ -640,30 +570,6 @@
     var o = $("odp"); o.textContent = wpis; o.className = "odp" + (wpis ? "" : " pusta");
     if(wpis.length === poprawna.length) rozstrzygnij(wpis);
   }
-
-  // Gra staje po błędzie. Zegar kolejnego pytania rusza dopiero w nastepne(),
-  // czyli po kliknięciu — czas na przeczytanie poprawnej odpowiedzi nic nie kosztuje.
-  // Poprawną odpowiedź trzeba przepisać; dopiero wtedy pojawia się „Dalej”.
-  function pauza(tresc, jak){
-    $("poprawkaTresc").innerHTML = tresc; $("poprawkaJak").innerHTML = jak;
-    var p = $("przepis"); p.textContent = ""; p.className = "przepis"; wpis = "";
-    $("gra").classList.add("pauza", "czeka");
-    // chwila blokady: rozpędzony palec nie wpisuje już cyfr do przepisywania
-    clearTimeout(timerDalej);
-    timerDalej = setTimeout(function(){ przepisywanie = true; $("gra").classList.remove("czeka"); }, 1200);
-  }
-  function przepisz(c){
-    var poprawna = String(biezacy[0] * biezacy[1]), p = $("przepis");
-    if(c === "cofnij"){ wpis = wpis.slice(0, -1); graj("klik-cofniecie.mp3", 0.35); } else { wpis += c; klik(); }
-    p.textContent = wpis; p.className = "przepis";
-    if(wpis.length < poprawna.length) return;
-    if(wpis !== poprawna){ wpis = ""; p.className = "przepis zla"; graj("zla-odpowiedz.mp3", 0.4); return; }
-    przepisywanie = false; p.className = "przepis dobra"; graj("dobra-odpowiedz-podstawowa.mp3", 0.5);
-    $("gra").classList.add("przepisane"); $("dalejBtn").disabled = true;
-    timerDalej = setTimeout(function(){ $("dalejBtn").disabled = false; }, 350);
-  }
-  function wPauzie(){ return $("gra").classList.contains("pauza"); }
-  function dalejPoBledzie(){ if(!$("gra").classList.contains("przepisane") || $("dalejBtn").disabled) return; klik(); nastepne(); }
 
   function rozstrzygnij(odp){
     if(zablokowane) return; zablokowane = true; clearTimeout(timer);
@@ -683,22 +589,17 @@
       timerNast = setTimeout(nastepne, czas < 1.5 ? 550 : 800);
     } else {
       seria = 0; zle++; s.zle++; doPowtorki[k] = (doPowtorki[k] || 0) + 1;
-      o.className = "odp zla"; if(odp === null) o.textContent = "";
-      info.className = "info zle"; info.textContent = odp === null ? "czas minął" : "";
+      o.className = "odp poprawna"; o.textContent = poprawna;
+      info.className = "info zle"; info.textContent = "";
       graj("zla-odpowiedz.mp3", 0.6);
       // wraca po 2–4 pytaniach (odwrócony losowo), a jeśli kolejka pusta — od razu
       var poz = Math.min(kolejka.length, 2 + Math.floor(Math.random() * 3));
       kolejka.splice(poz, 0, Math.random() < 0.5 ? biezacy : [biezacy[1], biezacy[0]]);
-      pauza(biezacy[0] + " × " + biezacy[1] + " = " + poprawna, jakMnozyc(biezacy[0], biezacy[1]));
+      timerNast = setTimeout(nastepne, PO_BLEDZIE_MS);
     }
     zapiszStaty(); odswiezWynik();
   }
 
-  $("dalejBtn").addEventListener("click", dalejPoBledzie);
-  $("pauzaStop").addEventListener("click", function(){
-    if(!wPauzie() || $("pauzaStop").disabled) return; klik(); $("gra").classList.remove("pauza");
-    clearTimeout(timer); clearTimeout(timerMalo); zablokowane = true; koniec(true);
-  });
   // cyfra wchodzi w chwili naciśnięcia (pointerdown), więc szybkie stukanie, także dwoma palcami, niczego nie gubi
   $("klawiatura").addEventListener("pointerdown", function(ev){
     var b = ev.target.closest(".kl"); if(!b || b.dataset.k === "stop" || (ev.pointerType === "mouse" && ev.button)) return;
@@ -714,7 +615,6 @@
   document.addEventListener("keydown", function(ev){
     if(!$("gra").classList.contains("aktywna")) { if(ev.key === "Enter" && $("start").style.display !== "none" && !$("okno").classList.contains("otwarte")) $("graj").click(); return; }
     if($("okno").classList.contains("otwarte")) return;
-    if($("gra").classList.contains("przepisane")){ if(!ev.repeat && (ev.key === "Enter" || ev.key === " ")){ ev.preventDefault(); dalejPoBledzie(); } return; }
     if(ev.key >= "0" && ev.key <= "9") wpisz(ev.key);
     else if(ev.key === "Backspace") wpisz("cofnij");
   });
@@ -726,7 +626,7 @@
     return 1;
   }
   function koniec(przerwane){
-    biezacy = null; $("gra").className = "gra"; clearTimeout(timerDalej); clearTimeout(timerNast); clearTimeout(timerMalo);
+    biezacy = null; $("gra").className = "gra"; clearTimeout(timerNast); clearTimeout(timerMalo);
     var traf = odpowiedzi ? Math.round(dobre / odpowiedzi * 100) : 0, sredni = dobre ? sumaCzas / dobre : 0, gw = (przerwane && !odpowiedzi) ? 0 : gwiazdki(sredni, zle, traf);
     var naTablice = !przerwane && CZAS_S > 0 && ILE === 20 && opcje.zakres !== "slabe";
     var r = 0; try { r = parseInt(localStorage.getItem(rekordKlucz()) || "0", 10); } catch(e){}
