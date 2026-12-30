@@ -313,6 +313,8 @@
 
   // ---------- dźwięki (ze starej gry, przez Web Audio — bez opóźnienia na iPhonie) ----------
   var DZWIEKI = "audio/", dzwiekWl = czytaj("tabliczka:dzwiek", true), kontekst = null, probki = {};
+  // bez tego iPhone z wyciszonym dzwonkiem nie gra dźwięków Web Audio (tak samo w Angielskim i Biologii)
+  try { if(navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
   function odblokujDzwiek(){
     var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
     if(!kontekst){
@@ -325,6 +327,7 @@
     if(kontekst.state !== "running") kontekst.resume().catch(function(){});
   }
   document.addEventListener("pointerdown", odblokujDzwiek, true);
+  document.addEventListener("touchend", odblokujDzwiek, {capture:true, passive:true});   // iPhone włącza dźwięk dopiero przy puszczeniu palca
   document.addEventListener("click", odblokujDzwiek, true);
   function graj(nazwa, glosnosc){
     if(!dzwiekWl || !kontekst || !probki[nazwa]) return;
