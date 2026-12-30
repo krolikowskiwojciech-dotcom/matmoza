@@ -1,6 +1,6 @@
 // Offline: wszystko z pamięci od razu, w tle odświeżane z sieci. Po zmianie kodu podbij CACHE.
 // Ta sama domena co Matematyka, więc kasujemy tylko własne wersje (przedrostek „tabliczka-”).
-const CACHE = 'tabliczka-v3';
+const CACHE = 'tabliczka-v4';
 const PLIKI = ['./', 'manifest.webmanifest', 'ikony/ikona-180.png', 'ikony/ikona-192.png', 'ikony/ikona-512.png',
   'audio/klik-klocek.mp3', 'audio/klik-cofniecie.mp3', 'audio/dobra-odpowiedz-podstawowa.mp3', 'audio/zla-odpowiedz.mp3',
   'audio/trzy-dobre-odpowiedzi.mp3', 'audio/piec-dobrych-odpowiedzi.mp3'];

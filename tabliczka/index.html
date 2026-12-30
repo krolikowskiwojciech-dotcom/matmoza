@@ -152,7 +152,7 @@
   .mapa{display:grid;grid-template-columns:auto repeat(10,1fr);gap:2px;font-size:.62rem;color:var(--szary)}
   .mapa .n{display:grid;place-items:center;font-weight:600}
   .mapa .c{aspect-ratio:1/1;border-radius:4px;background:var(--papier2);display:grid;place-items:center;font-size:.55rem;color:transparent}
-  .mapa .c.ok{background:#8FCBAE} .mapa .c.wolno{background:#F7CF7A} .mapa .c.zle{background:#F0A891}
+  .mapa .c.ok{background:#8FCBAE} .mapa .c.wolno{background:#F5A524} .mapa .c.zle{background:#F0A891}
   .legenda{display:flex;gap:.8rem;font-size:.75rem;color:var(--szary);flex-wrap:wrap}
   .legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .akcje{display:flex;gap:.9rem;flex-wrap:wrap;justify-content:center}
@@ -237,6 +237,10 @@
   @media (max-width:899px){.start .tytul{font-size:min(1.9rem,6.9vw);white-space:nowrap}}
   /* ---- po błędzie: przez chwilę poprawny wynik w miejscu odpowiedzi (Wojtek 2026-12-30: bez osobnego ekranu) ---- */
   .odp.poprawna{color:var(--zle);border-color:var(--zle)}
+  input{user-select:text;-webkit-user-select:text}
+  .rgrupa{display:grid;gap:.4rem} .rgrupa > b{font-family:var(--dysp);font-size:.95rem}
+  .powtorka.ok span{background:var(--akcent-tlo);color:var(--akcent-ciemny)} .powtorka.wolno span{background:#FBC56A;color:#5E3A00}
+
 </style>
 </head>
 <body class="na-starcie">
@@ -255,7 +259,7 @@
     <h1 class="tytul">Tabliczka mnożenia <span class="wyroz">na czas</span></h1>
     <div class="opcje-grupa"><div class="et">Kto gra?</div>
       <div class="profile" id="profile"></div>
-      <div class="profil-akcje"><button type="button" id="prof-zmien">zmień imię</button><button type="button" id="prof-usun">usuń profil</button><span>· wyniki zapisują się w tym telefonie, osobno dla każdej osoby</span></div></div>
+      <div class="profil-akcje"><button type="button" id="prof-zmien">zmień imię</button><button type="button" id="prof-usun">usuń profil</button><button type="button" id="tel-tata">numer taty</button><button type="button" id="tel-mama">numer mamy</button><span>· wyniki zapisują się w tym telefonie, osobno dla każdej osoby</span></div></div>
     <div class="opcje-grupa"><div class="et">Czas na odpowiedź</div>
       <div class="segment dwa" data-opcja="czas"><button class="tryb" data-v="20" type="button"><b>20 s</b><span>bardzo łatwo</span></button><button class="tryb" data-v="10" type="button"><b>10 s</b><span>spokojnie</span></button><button class="tryb aktywny" data-v="7" type="button"><b>7 s</b><span>normalnie</span></button><button class="tryb" data-v="5" type="button"><b>5 s</b><span>mistrz</span></button><button class="tryb pelny" data-v="0" type="button"><b>Bez czasu</b><span>zegar nie goni, ale czas i tak mierzymy</span></button></div></div>
     <div class="opcje-grupa"><div class="et">Zakres</div>
@@ -297,7 +301,7 @@
 
   // ====== USTAWIENIA (tu się kręci gałkami) ======
   var CZAS_S = 7;               // czas na odpowiedź (nadpisywany wyborem na starcie)
-  var ILE = 20;                 // pytań w rundzie (bez powtórek)
+  var ILE = 20;                 // pytań w rundzie: dokładnie tyle, błędne nie wracają w tej samej rundzie (Wojtek 2026-12-30)
   var BAZA = 10, ZA_TRUDNOSC = 5;   // punkty bazowe = BAZA + ZA_TRUDNOSC * trudność(0–5)
   var MNOZNIK_MAX = 2.0;        // odpowiedź natychmiast: ×2; na ostatniej sekundzie: ×1
   var WSP_CZASU = {0:0.5, 20:0.6, 10:0.85, 7:1.0, 5:1.2};   // 0 = gra bez zegara   // punkty × współczynnik trybu: 20 s daje mniej, 5 s więcej (Wojtek 2026-09-07)
@@ -366,7 +370,7 @@
     return new Promise(function(res){
       var okno = $("okno"), pole = $("okno-pole"), bOk = $("okno-ok"), bAn = $("okno-anuluj");
       $("okno-tytul").textContent = o.tytul || ""; $("okno-tekst").textContent = o.tekst || ""; $("okno-tekst").hidden = !o.tekst;
-      pole.hidden = !o.pole; pole.value = o.wartosc || ""; pole.maxLength = o.max || 14;
+      pole.hidden = !o.pole; pole.value = o.wartosc || ""; pole.maxLength = o.max || 14; pole.type = o.tel ? "tel" : "text";
       bOk.textContent = o.ok || "OK"; bAn.hidden = o.anuluj === false; bAn.textContent = o.anuluj || "Anuluj";
       okno.classList.add("otwarte");
       function zamknij(v){ okno.classList.remove("otwarte"); bOk.onclick = bAn.onclick = okno.onclick = null; document.removeEventListener("keydown", kl); res(v); }
@@ -436,6 +440,8 @@
     var p = profilObiekt();
     pytaj({tytul:"Nowe imię", pole:true, wartosc:p.nazwa, ok:"Zapisz"}).then(function(n){ if(!n) return; p.nazwa = n.slice(0, 14); pisz("gracz:profile", profile); rysujProfile(); pokazRekordy(); });
   });
+  $("tel-tata").addEventListener("click", function(){ klik(); numerRodzica("tata"); });
+  $("tel-mama").addEventListener("click", function(){ klik(); numerRodzica("mama"); });
   $("prof-usun").addEventListener("click", function(){
     if(profile.lista.length < 2){ powiedz("Nie da się", "Musi zostać co najmniej jeden profil."); return; }
     var p = profilObiekt();
@@ -527,14 +533,14 @@
 
   // ---------- stan rundy ----------
   var kolejka = [], nr = 0, punkty = 0, seria = 0, wpis = "", biezacy = null, start = 0, timer = null, zablokowane = false, timerMalo = null, timerNast = null;
-  var dobre = 0, zle = 0, sumaCzas = 0, doPowtorki = {}, odpowiedzi = 0, rozmiarRundy = 0;
+  var dobre = 0, zle = 0, sumaCzas = 0, doPowtorki = {}, odpowiedzi = 0, rozmiarRundy = 0, wRundzie = [];
 
   function odswiezWynik(){ $("punkty").textContent = punkty; var s = $("seria"); s.hidden = seria < 2; s.textContent = "seria " + seria; }
 
   function zacznij(){
     CZAS_S = parseInt(opcje.czas, 10); ILE = parseInt(opcje.ile, 10);
     kolejka = losuj(pula(), ILE); rozmiarRundy = kolejka.length;
-    nr = 0; punkty = 0; seria = 0; dobre = 0; zle = 0; sumaCzas = 0; doPowtorki = {}; odpowiedzi = 0;
+    nr = 0; punkty = 0; seria = 0; dobre = 0; zle = 0; sumaCzas = 0; doPowtorki = {}; odpowiedzi = 0; wRundzie = [];
     $("start").style.display = "none"; document.body.classList.remove("na-starcie"); $("koniec").classList.remove("aktywna"); $("gra").className = "gra aktywna";
     var pl0 = $("pktLeca"); pl0.textContent = ""; pl0.classList.remove("pokaz");
     odswiezWynik(); nastepne();
@@ -544,9 +550,9 @@
   function nastepne(){
     if(!kolejka.length){ koniec(); return; }
     biezacy = kolejka.shift(); nr++; wpis = ""; zablokowane = false; $("gra").className = "gra aktywna";
-    $("nr").textContent = Math.min(nr, rozmiarRundy) + " / " + rozmiarRundy + (nr > rozmiarRundy ? " · powtórka" : "");
+    $("nr").textContent = nr + " / " + rozmiarRundy;
     $("pasek").style.width = Math.min(100, (nr - 1) / rozmiarRundy * 100) + "%";
-    $("dopisek").textContent = nr > rozmiarRundy ? "jeszcze raz to" : nr <= 3 ? "rozgrzewka" : nr < rozmiarRundy - 3 ? "leci" : "końcówka";
+    $("dopisek").textContent = nr <= 3 ? "rozgrzewka" : nr < rozmiarRundy - 3 ? "leci" : "końcówka";
     $("dzialanie").innerHTML = biezacy[0] + '<span class="x">×</span>' + biezacy[1];
     var o = $("odp"); o.textContent = ""; o.className = "odp pusta";
     // przed odpowiedzią linia zostaje pusta (Wojtek 2026-09-07: ten tekst zabiera miejsce);
@@ -584,20 +590,17 @@
       var tempo = CZAS_S ? Math.max(0, 1 - czas / CZAS_S) : 0, mnoznik = 1 + (MNOZNIK_MAX - 1) * tempo;
       seria++; var bonus = 1 + Math.min(SERIA_MAX, SERIA_BONUS * (seria - 1));
       var zdobyte = Math.round(baza * mnoznik * bonus * (WSP_CZASU[CZAS_S] || 1));
-      punkty += zdobyte; dobre++; sumaCzas += czas; s.n++; s.czas += czas;
+      wRundzie.push({d:biezacy, o:czas >= WOLNO_S ? "wolno" : "ok"}); punkty += zdobyte; dobre++; sumaCzas += czas; s.n++; s.czas += czas;
       o.className = "odp dobra"; info.className = "info dobrze";
       info.innerHTML = "<b>" + czas.toFixed(1) + " s</b> · trudność " + tr + " · +" + zdobyte + (bonus > 1 ? " (seria +" + Math.round((bonus - 1) * 100) + "%)" : "");
       var pl = $("pktLeca"); pl.textContent = "+" + zdobyte; pl.classList.remove("pokaz"); void pl.offsetWidth; pl.classList.add("pokaz");
       graj(seria > 0 && seria % 10 === 0 ? "piec-dobrych-odpowiedzi.mp3" : seria > 0 && seria % 5 === 0 ? "trzy-dobre-odpowiedzi.mp3" : "dobra-odpowiedz-podstawowa.mp3", 0.6);
       timerNast = setTimeout(nastepne, czas < 1.5 ? 550 : 800);
     } else {
-      seria = 0; zle++; s.zle++; doPowtorki[k] = (doPowtorki[k] || 0) + 1;
+      wRundzie.push({d:biezacy, o:"zle"}); seria = 0; zle++; s.zle++; doPowtorki[k] = (doPowtorki[k] || 0) + 1;
       o.className = "odp poprawna"; o.textContent = poprawna;
       info.className = "info zle"; info.textContent = "";
       graj("zla-odpowiedz.mp3", 0.6);
-      // wraca po 2–4 pytaniach (odwrócony losowo), a jeśli kolejka pusta — od razu
-      var poz = Math.min(kolejka.length, 2 + Math.floor(Math.random() * 3));
-      kolejka.splice(poz, 0, Math.random() < 0.5 ? biezacy : [biezacy[1], biezacy[0]]);
       timerNast = setTimeout(nastepne, PO_BLEDZIE_MS);
     }
     zapiszStaty(); odswiezWynik();
@@ -646,32 +649,55 @@
       '<div class="staty"><div class="stat"><b>' + traf + '%</b><span>trafność (' + dobre + ' z ' + odpowiedzi + ')</span></div>' +
       '<div class="stat"><b>' + (dobre ? sredni.toFixed(1) + ' s' : '–') + '</b><span>średni czas dobrych' + (CZAS_S ? '' : ' (bez zegara)') + '</span></div>' +
       '<div class="stat"><b>' + zle + '</b><span>' + (zle === 1 ? "błąd" : zle >= 2 && zle <= 4 ? "błędy" : "błędów") + '</span></div></div>' +
-      '<div class="akcje"><button class="szk marker" id="jeszcze" type="button">Jeszcze raz</button>' + (przerwane ? '' : '<button class="szk akcent" id="udostepnij" type="button">Wyślij wynik</button>') + '<button class="szk maly cichy" id="ustawienia" type="button">Zmień ustawienia</button></div>' +
+      '<div class="akcje"><button class="szk marker" id="jeszcze" type="button">Jeszcze raz</button>' + (przerwane ? '' : '<button class="szk akcent" data-sms="tata" type="button">SMS do taty</button><button class="szk akcent" data-sms="mama" type="button">SMS do mamy</button>') + '<button class="szk maly cichy" id="ustawienia" type="button">Zmień ustawienia</button></div>' +
+      (odpowiedzi ? '<div class="sekcja"><div class="et">Ta runda</div>' + rundaHTML() + '</div>' : '') +
+      '<div class="sekcja"><div class="et">Twoja mapa tabliczki</div>' + mapa() + legendaMapy() + '</div>' +
       (naTablice ? '<div class="sekcja"><div class="et">Najlepsi gracze</div><div id="tablica"></div></div>' : '') +
-      '<div class="sekcja">' + (pow.length ? '<div class="et">Do powtórki</div><div class="powtorka">' + pow.map(function(x){ var ab = x.split("x"); return "<span>" + ab[0] + " × " + ab[1] + " = " + (ab[0] * ab[1]) + "</span>"; }).join("") + '</div>' : '<div class="reka" style="text-align:center">bez błędów — tak trzymaj</div>') + '</div>' +
-      postepHTML() +
-      '<div class="sekcja"><div class="et">Twoja mapa tabliczki</div>' + mapa() + legendaMapy() + '</div>';
+      postepHTML();
+    k.scrollTop = 0;
     $("jeszcze").addEventListener("click", function(){ klik(); zacznij(); });
     if(naTablice){
       pobierzTablice($("tablica"));
     }
-    // „Wyślij wynik": arkusz udostępniania telefonu (SMS, WhatsApp…), a bez niego — kopia do schowka
-    if(!przerwane) $("udostepnij").addEventListener("click", function(){
+    // SMS do rodzica z podsumowaniem rundy: otwiera Wiadomości z gotową treścią, wysyła gracz
+    k.querySelectorAll("[data-sms]").forEach(function(b){ b.addEventListener("click", function(){
       klik();
-      var p = profilObiekt(), nazwaCzasu = opcje.czas === "0" ? "bez czasu" : opcje.czas + " s", zakresy = {all:"cała tabliczka 1–10", latwe:"do 5", trudne:"trudne 6–9", slabe:"słabe punkty"};
-      var tekst = "Tabliczka mnożenia na czas · " + p.nazwa + "\n" +
-        "Ustawienia: " + nazwaCzasu + " na odpowiedź, " + zakresy[opcje.zakres] + ", " + opcje.ile + " pytań\n" +
-        "Wynik: " + punkty + " pkt" + (nowy ? " (nowy rekord!)" : "") + " · " + "★".repeat(gw) + "☆".repeat(3 - gw) + "\n" +
-        "Dobrych: " + dobre + " z " + odpowiedzi + " (" + traf + "%) · średni czas " + sredni.toFixed(1) + " s · błędów: " + zle + "\n" +
-        (pow.length ? "Do powtórki: " + pow.map(function(x){ var ab = x.split("x"); return ab[0] + "×" + ab[1]; }).join(", ") : "Bez błędów!");
-      if(navigator.share){ navigator.share({title:"Tabliczka mnożenia na czas", text:tekst}).catch(function(){}); }
-      else if(navigator.clipboard){ navigator.clipboard.writeText(tekst).then(function(){ $("udostepnij").textContent = "Skopiowano, wklej w wiadomości"; }, function(){ pytaj({tytul:"Twój wynik", tekst:tekst, anuluj:false}); }); }
-      else pytaj({tytul:"Twój wynik", tekst:tekst, anuluj:false});
-    });
+      var nazwaCzasu = opcje.czas === "0" ? "bez czasu" : opcje.czas + " s na odpowiedź", zakresy = {all:"cała tabliczka 1–10", latwe:"do 5", trudne:"trudne 6–9", slabe:"słabe punkty"};
+      var g = grupyRundy();
+      function wiersz(nazwa, l){ return nazwa + ": " + l.length + (l.length ? " (" + l.map(function(x){ return x[0] + "×" + x[1]; }).join(", ") + ")" : ""); }
+      wyslijSms(b.dataset.sms, "Tabliczka mnożenia na czas · " + profilObiekt().nazwa + "\n" +
+        "Wynik: " + punkty + " pkt" + (nowy ? " (nowy rekord!)" : "") + ", " + traf + "%\n" +
+        "Dobrze: " + dobre + " z " + odpowiedzi + "\n" +
+        wiersz("W tym wolno", g.wolno) + "\n" + wiersz("Źle", g.zle) + "\n" +
+        "Średni czas: " + (dobre ? sredni.toFixed(1) + " s" : "–") + "\n" +
+        "Runda: " + odpowiedzi + " pytań, " + nazwaCzasu + ", " + zakresy[opcje.zakres]);
+    }); });
     $("ustawienia").addEventListener("click", function(){ klik(); k.classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy(); });
     podepnijKody();
     // bezpiecznik: gra pokazuje nowe punkty, więc rekordy odśwież
     pokazRekordy();
+  }
+  function grupyRundy(){ var g = {ok:[], wolno:[], zle:[]}; wRundzie.forEach(function(x){ g[x.o].push(x.d); }); return g; }
+  function rundaHTML(){
+    var g = grupyRundy();
+    return [["ok", "Dobrze"], ["wolno", "Dobrze, ale wolno"], ["zle", "Do poprawki"]].map(function(t){
+      var l = g[t[0]]; if(!l.length) return "";
+      return '<div class="rgrupa"><b>' + t[1] + ' · ' + l.length + '</b><div class="powtorka ' + t[0] + '">' + l.map(function(x){ return "<span>" + x[0] + " × " + x[1] + " = " + (x[0] * x[1]) + "</span>"; }).join("") + '</div></div>';
+    }).join("");
+  }
+  // numery mamy i taty: wpisane raz, zapisane tylko w tym telefonie
+  function numerRodzica(kto){
+    var t = czytaj("tabliczka:telefony", {});
+    return pytaj({tytul:"Numer " + (kto === "tata" ? "taty" : "mamy"), pole:true, tel:true, max:20, wartosc:t[kto] || "", ok:"Zapisz"}).then(function(n){
+      if(!n) return null; n = n.replace(/[^\d+]/g, "");
+      if(!/^\+?\d{9,15}$/.test(n)) return powiedz("Hmm", "To nie wygląda na numer telefonu.").then(function(){ return null; });
+      t[kto] = n; pisz("tabliczka:telefony", t); return n;
+    });
+  }
+  function wyslijSms(kto, tekst){
+    function otworz(n){ if(n) location.href = "sms:" + n + "?&body=" + encodeURIComponent(tekst); }   // „?&” działa na iPhonie i na Androidzie
+    var n = czytaj("tabliczka:telefony", {})[kto];
+    if(n) otworz(n); else numerRodzica(kto).then(otworz);
   }
   // ====== POSTĘP: porównanie ostatnich rund z wcześniejszymi (te same ustawienia), wykres w SVG, lista rund ======
   function sr(a, f){ return a.length ? a.reduce(function(x, y){ return x + f(y); }, 0) / a.length : 0; }
@@ -816,7 +842,7 @@
       "Tempo: odpowiedź od razu ×" + MNOZNIK_MAX + ", na ostatniej sekundzie ×1.\n" +
       "Seria bez błędu: +" + Math.round(SERIA_BONUS * 100) + "% za każdą kolejną dobrą, najwyżej +" + Math.round(SERIA_MAX * 100) + "%.\n" +
       "Tryb czasu: 20 s ×" + WSP_CZASU[20] + ", 10 s ×" + WSP_CZASU[10] + ", 7 s ×" + WSP_CZASU[7] + ", 5 s ×" + WSP_CZASU[5] + ".\n\n" +
-      "Błąd albo koniec czasu: 0 pkt, a przykład wraca za chwilę w tej samej rundzie.\n\n" +
+      "Błąd albo koniec czasu: 0 pkt i od razu następne działanie.\n\n" +
       "Bez czasu: nic cię nie goni i nie ma punktów za tempo, ale czas i tak jest mierzony — trafia do podsumowania rundy, do wykresu postępu i do mapy tabliczki. Runda w tym trybie nie wchodzi na tablicę najlepszych (×" + WSP_CZASU[0] + ").\n\n" +
       "Runda 20 pytań (ta liczy się na tablicę) ma zawsze ten sam skład: cała tabliczka — 2 z trudności 0, 3 z 1, 5 z 2, 5 z 3, 2 z 4 i 3 z 5; łatwe 1–5 — 4 / 8 / 8; trudne 6–9 — 8 z trudności 4 i 12 z 5. Każdy gracz ma więc tyle samo punktów do zdobycia.\n\n" +
       "Gwiazdki: ★★★ bez błędów i średnio poniżej 3 s; ★★ trafność co najmniej 85% i poniżej 5 s; ★ reszta."});
@@ -826,7 +852,7 @@
   function legendaMapy(){
     return '<div class="legenda">' +
       '<span><i style="background:#8FCBAE"></i>opanowane</span>' +
-      '<span><i style="background:#F7CF7A"></i>dobrze, ale wolno (≥ ' + WOLNO_S + ' s)</span>' +
+      '<span><i style="background:#F5A524"></i>dobrze, ale wolno (≥ ' + WOLNO_S + ' s)</span>' +
       '<span><i style="background:#F0A891"></i>z błędami — do poprawki</span>' +
       '<span><i style="background:var(--papier2)"></i>jeszcze nie ćwiczone</span></div>';
   }

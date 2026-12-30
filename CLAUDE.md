@@ -61,5 +61,6 @@ Użytkownik widzi nazwę **„Matematyka”** (nie „Matmoza”); nazwy repo, p
 - Wojtek 2026-12-30: wygląd i zasady dokładnie ze starej gry „Tabliczka mnożenia na czas” (Baloo 2, Lexend, klocki, duże klawisze,
   czas na odpowiedź, bez „Sprawdź”). Nie przerabiać na wygląd Matematyki. Po błędzie nie ma osobnego ekranu
   ani przepisywania (Wojtek 2026-12-30: „tego ekranu ma nie być”): poprawny wynik widać 1,1 s w miejscu odpowiedzi i gra sama idzie dalej,
-  a przykład wraca w rundzie. „Najlepsi gracze” to osoby na tym telefonie. Wyniki są tylko w pamięci telefonu (`tabliczka:*`, `gracz:profile`).
+  a przykład nie wraca w tej rundzie: 10 pytań to dokładnie 10 (Wojtek 2026-12-30). Na końcu wynik, „Ta runda” (dobrze / wolno / do poprawki),
+  mapa tabliczki i SMS do taty lub mamy z podsumowaniem (numery tylko w telefonie: `tabliczka:telefony`). „Najlepsi gracze” to osoby na tym telefonie. Wyniki są tylko w pamięci telefonu (`tabliczka:*`, `gracz:profile`).
 - `sw.js` Matematyki omija adres `tabliczka/`, a każdy `sw.js` kasuje tylko własne pamięci (`matmoza-*`, `tabliczka-*`).
