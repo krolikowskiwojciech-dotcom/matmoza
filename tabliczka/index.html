@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Tabliczka mnożenia na czas</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF7EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tabliczka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>
+  :root{
+    --papier:#FBF7EF; --papier2:#F3EDE1; --karta:#FFFDF8; --atrament:#1F1B17; --tekst:#3A342E; --szary:#7A716A; --linia:#E6DDCE;
+    --akcent:#1D7A5F; --akcent-tlo:#DDEFE6; --akcent-ciemny:#155C48; --marker:#F5A524; --marker-tlo:#FFE6B3; --zle:#C4552E; --zle-tlo:#FBE3DA;
+    --k4:#8E44AD; --k6:#1D7A5F;
+    --r:20px; --dysp:"Baloo 2",system-ui,sans-serif; --font:"Lexend",system-ui,sans-serif; --reka:"Caveat",cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:var(--papier);color:var(--tekst);font-family:var(--font);font-size:16px;line-height:1.4;display:flex;flex-direction:column;height:100dvh;overflow:hidden;touch-action:manipulation}
+  h1,h2,h3{font-family:var(--dysp);color:var(--atrament);font-weight:700;margin:0;line-height:1.1}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}
+  :focus-visible{outline:3px solid var(--marker);outline-offset:2px}
+  .gora{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem .5rem;flex-wrap:wrap;flex:0 0 auto}
+  body.na-starcie .gora{margin-bottom:.4rem}
+  .start .tytul{font-size:1.9rem;line-height:1.1;margin:.1rem 0 .2rem}
+  .start .tytul .wyroz{color:var(--marker)}
+  .wroc[hidden]{display:none}
+  .wynik{display:flex;gap:.6rem;align-items:center;font-size:.82rem;color:var(--szary);margin-left:auto}
+  .wynik b{font-family:var(--dysp);font-size:1.15rem;color:var(--atrament)}
+  .wynik .seria{background:var(--marker-tlo);color:#5B4210;border-radius:999px;padding:.1rem .55rem;font-weight:700}
+  .glosnik{border:1.5px solid var(--linia);background:var(--karta);border-radius:999px;width:36px;height:36px;line-height:1;font-size:.95rem;color:var(--tekst);display:grid;place-items:center;padding:0}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 .8rem .6rem;max-width:560px;width:100%;margin:0 auto;gap:.5rem}
+  /* ---- ekran startowy ---- */
+  .start{display:grid;gap:1.1rem;overflow:auto;padding:.3rem 0 1.2rem;align-content:start}
+  .intro h2{font-size:1.45rem;margin-bottom:.3rem}
+  .intro p{margin:0;color:var(--szary);font-size:.9rem;line-height:1.45}
+  .opcje-grupa{display:grid;gap:.45rem}
+  .opcje-grupa .et{font-family:var(--dysp);font-weight:700;color:var(--atrament);font-size:.95rem}
+  .segment{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+  .segment.dwa{grid-template-columns:repeat(2,1fr)}
+  .tryb{border:1.5px solid var(--linia);background:var(--karta);border-radius:14px;padding:.5rem .4rem;color:var(--tekst);min-height:54px;display:grid;gap:.1rem;text-align:center;line-height:1.15}
+  .tryb b{font-family:var(--dysp);font-size:1rem;color:var(--atrament)}
+  .tryb span{font-size:.72rem;color:var(--szary)}
+  .tryb.aktywny{background:var(--akcent);border-color:var(--akcent)} .tryb.aktywny b,.tryb.aktywny span{color:#fff}
+  .start-btn{width:100%;font-size:1.25rem;min-height:58px;margin-top:.3rem}
+  body.na-starcie .wynik{display:none}
+  .reka{font-family:var(--reka);font-size:1.25rem;color:var(--akcent);line-height:1}
+  .rekordy{font-size:.85rem;color:var(--szary);text-align:center}
+  /* ---- gra ---- */
+  .gra{display:none;flex:1;min-height:0;flex-direction:column;gap:.5rem}
+  .gra.aktywna{display:flex}
+  .postep{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--szary)}
+  .postep .pasek{height:6px;background:var(--papier2);border-radius:999px;overflow:hidden;flex:1;margin:0 .7rem}
+  .postep .pasek i{display:block;height:100%;background:var(--akcent);width:0;transition:width .25s}
+  .karta{background:var(--karta);border:1.5px solid var(--linia);border-radius:var(--r);padding:.9rem 1rem;position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4rem}
+  .czas{position:absolute;left:0;right:0;top:0;height:8px;border-radius:var(--r) var(--r) 0 0;overflow:hidden;background:var(--papier2)}
+  .czas i{display:block;height:100%;width:100%;background:var(--akcent);transform-origin:left;transition:none}
+  .czas.malo i{background:var(--zle)}
+  .dzialanie{font-family:var(--dysp);font-weight:800;font-size:clamp(2.6rem,12vw,4.2rem);color:var(--atrament);line-height:1;letter-spacing:.02em}
+  .dzialanie .x{color:var(--szary);font-weight:600;margin:0 .15em}
+  .odp{font-family:var(--dysp);font-weight:800;font-size:clamp(2.4rem,11vw,3.8rem);min-height:1.15em;line-height:1.15;color:var(--akcent-ciemny);letter-spacing:.06em;border-bottom:4px solid var(--linia);min-width:3.2ch;text-align:center;padding:0 .3ch}
+  .odp.dobra{color:var(--akcent-ciemny);border-color:var(--akcent)}
+  .odp.zla{color:var(--zle);border-color:var(--zle);text-decoration:line-through}
+  .odp.pusta::after{content:"";display:inline-block;width:.06em;height:1em;background:var(--akcent);vertical-align:-.15em;animation:mig 1s steps(2) infinite}
+  @keyframes mig{to{opacity:0}}
+  .info{font-size:.92rem;min-height:1.4em;text-align:center;color:var(--szary)}
+  .info.dobrze{color:var(--akcent-ciemny);font-weight:600}
+  .info.zle{color:#7A2E14;font-weight:600}
+  .info b{font-family:var(--dysp);font-size:1.05rem}
+  .pkt-lecą{position:absolute;right:1rem;top:1rem;font-family:var(--dysp);font-weight:800;color:var(--akcent);font-size:1.3rem;opacity:0;transform:translateY(6px)}
+  .pkt-lecą.pokaz{animation:lec .9s ease-out}
+  @keyframes lec{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+  .klawiatura{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;flex:0 0 auto}
+  .kl{min-height:clamp(48px,9.5vh,72px);font-family:var(--dysp);font-weight:800;font-size:clamp(1.4rem,6vw,2rem);color:var(--atrament);background:var(--karta);border:2px solid var(--atrament);
+    border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:3px 3px 0 0 var(--marker),3px 3px 0 2px var(--atrament);transition:transform .05s,box-shadow .05s;user-select:none;padding:0}
+  .kl:active{transform:translate(3px,3px);box-shadow:0 0 0 0 var(--marker),0 0 0 2px var(--atrament)}
+  .kl.cofnij{font-size:1.3rem;--kolor:var(--linia);box-shadow:3px 3px 0 0 var(--linia),3px 3px 0 2px var(--atrament)}
+  .kl.cofnij:active{box-shadow:0 0 0 0 var(--linia),0 0 0 2px var(--atrament)}
+  .kl.pomin{font-size:.95rem;font-family:var(--font);font-weight:700;box-shadow:3px 3px 0 0 var(--linia),3px 3px 0 2px var(--atrament)}
+  .kl.pomin:active{box-shadow:0 0 0 0 var(--linia),0 0 0 2px var(--atrament)}
+  .kl:disabled{opacity:.5}
+  /* ---- profile ---- */
+  .profile{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .profil{display:inline-flex;align-items:center;gap:.4rem;border:1.5px solid var(--linia);background:var(--karta);border-radius:999px;padding:.35rem .8rem .35rem .45rem;font-weight:600;font-size:.9rem;color:var(--tekst);min-height:42px}
+  .profil .e{width:1.6rem;height:1.6rem;border-radius:50%;background:var(--marker);color:var(--atrament);font-family:var(--dysp);font-weight:800;font-size:.9rem;display:grid;place-items:center;line-height:1}
+  .profil.aktywny .e{background:#fff;color:var(--akcent-ciemny)}
+  .profil.dodaj .e{background:transparent;color:var(--szary);font-size:1.2rem}
+  .profil.aktywny{background:var(--akcent);border-color:var(--akcent);color:#fff}
+  .profil.dodaj{color:var(--szary);border-style:dashed}
+  .profil-akcje{display:flex;gap:.5rem;font-size:.8rem;color:var(--szary);flex-wrap:wrap}
+  .profil-akcje button{background:none;border:0;padding:.2rem .1rem;color:var(--szary);text-decoration:underline dotted;font-size:.8rem}
+  .linki-start{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+  /* ---- postęp ---- */
+  .trend{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .trend .stat b{font-size:1.2rem} .trend .stat b.up{color:var(--akcent-ciemny)} .trend .stat b.down{color:var(--zle)}
+  .wykres{width:100%;height:auto;display:block;background:var(--karta);border:1.5px solid var(--linia);border-radius:14px}
+  .wykres text{font-family:var(--font);font-size:11px;fill:var(--szary)}
+  .wykres-legenda{display:flex;gap:1rem;font-size:.75rem;color:var(--szary)} .wykres-legenda i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  .historia{display:grid;gap:.45rem}
+  .historia div{display:grid;grid-template-columns:1fr auto;gap:.4rem;background:var(--karta);border:1.5px solid var(--linia);border-radius:12px;padding:.45rem .7rem;font-size:.82rem}
+  .historia b{font-family:var(--dysp);color:var(--atrament)} .historia small{color:var(--szary)}
+  .kody{display:flex;gap:.9rem;flex-wrap:wrap;justify-content:center;align-items:center;margin:.6rem 0 0}
+  .kody .kod-info{min-width:42px;padding:.4rem .8rem;font-size:1.05rem}
+  .et{font-family:var(--dysp);font-weight:700;color:var(--atrament);font-size:.95rem}
+  .segment .tryb.pelny{grid-column:1/-1}
+  /* ---- własne okienko zamiast prompt/confirm/alert (Wojtek 2026-09-07: „okienko systemowe trzeba zrobić brand”) ---- */
+  .okno{position:fixed;inset:0;background:rgba(31,27,23,.55);display:none;place-items:center;z-index:60;padding:1rem}
+  .okno.otwarte{display:grid}
+  .okno-karta{background:var(--karta);border:2px solid var(--atrament);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:8px 8px 0 0 var(--marker),8px 8px 0 2px var(--atrament);width:min(100%,380px);padding:1.2rem 1.2rem 1rem;display:grid;gap:.7rem}
+  .okno-karta h3{font-size:1.25rem}
+  .okno-karta p{margin:0;color:var(--tekst);font-size:.95rem;line-height:1.45;white-space:pre-line;word-break:break-word;max-height:40vh;overflow:auto}
+  .okno-karta input{font:inherit;font-family:var(--dysp);font-weight:700;font-size:1.15rem;padding:.55rem .8rem;border:2px solid var(--atrament);border-radius:12px;background:#fff;color:var(--atrament);width:100%;min-height:48px}
+  .okno-karta input:focus{outline:3px solid var(--marker);outline-offset:2px}
+  .okno-karta .akcje{justify-content:flex-end;margin-top:.2rem}
+  /* ---- tablica najlepszych ---- */
+  .tablica{display:grid;gap:.35rem}
+  .tablica .w{display:grid;grid-template-columns:2rem 1fr auto;gap:.5rem;align-items:center;background:var(--karta);border:1.5px solid var(--linia);border-radius:12px;padding:.4rem .7rem;font-size:.9rem}
+  .tablica .w.ja{border-color:var(--akcent);background:var(--akcent-tlo)}
+  .tablica .nr{font-family:var(--dysp);font-weight:800;color:var(--szary);text-align:center}
+  .tablica .w:nth-child(1) .nr{color:var(--marker)} .tablica .w:nth-child(2) .nr,.tablica .w:nth-child(3) .nr{color:var(--atrament)}
+  .tablica .nick{font-weight:700;color:var(--atrament)} .tablica .nick small{display:block;font-weight:400;color:var(--szary);font-size:.72rem}
+  .tablica .pkt{font-family:var(--dysp);font-weight:800;color:var(--atrament)}
+  .sekcja{display:grid;gap:.9rem;padding-top:1.1rem;border-top:1.5px dashed var(--linia);align-content:start}
+  .sekcja > .et{margin:0;font-size:1.05rem}
+  .sekcja .legenda{margin:0}
+  .dodaj-btn{width:100%;min-height:56px;font-size:1.1rem;margin:.2rem 0 .6rem}
+  .tab-prz{display:flex;gap:.5rem;margin-bottom:.7rem}
+  .tab-prz button{border:1.5px solid var(--linia);background:var(--karta);border-radius:999px;padding:.4rem .9rem;font-weight:600;font-size:.85rem;color:var(--tekst);min-height:40px}
+  .tab-prz button.aktywny{background:var(--akcent);border-color:var(--akcent);color:#fff}
+  .tab-info{font-size:.8rem;color:var(--szary);margin-top:.7rem;line-height:1.4}
+  /* ---- koniec ---- */
+  .koniec{display:none;flex:1;min-height:0;overflow:auto;gap:1.6rem;padding:.3rem 0 2.5rem}
+  .koniec .akcje{margin:.3rem 0 .2rem;gap:.9rem}
+  .koniec.aktywna{display:grid;align-content:start}
+  .gwiazdki{font-size:2rem;letter-spacing:.1em;text-align:center}
+  .duzy{font-family:var(--dysp);font-size:2.6rem;color:var(--atrament);line-height:1;text-align:center}
+  .duzy small{display:block;font-size:.9rem;color:var(--szary);font-family:var(--font);margin-top:.2rem}
+  .staty{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .stat{background:var(--karta);border:1.5px solid var(--linia);border-radius:14px;padding:.6rem .5rem;text-align:center}
+  .stat b{display:block;font-family:var(--dysp);font-size:1.35rem;color:var(--atrament)}
+  .stat span{font-size:.75rem;color:var(--szary)}
+  .powtorka{display:flex;flex-wrap:wrap;gap:.4rem}
+  .powtorka span{background:var(--zle-tlo);color:#7A2E14;border-radius:999px;padding:.3rem .7rem;font-weight:700;font-family:var(--dysp)}
+  .mapa{display:grid;grid-template-columns:auto repeat(10,1fr);gap:2px;font-size:.62rem;color:var(--szary)}
+  .mapa .n{display:grid;place-items:center;font-weight:600}
+  .mapa .c{aspect-ratio:1/1;border-radius:4px;background:var(--papier2);display:grid;place-items:center;font-size:.55rem;color:transparent}
+  .mapa .c.ok{background:#8FCBAE} .mapa .c.wolno{background:#F7CF7A} .mapa .c.zle{background:#F0A891}
+  .legenda{display:flex;gap:.8rem;font-size:.75rem;color:var(--szary);flex-wrap:wrap}
+  .legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .akcje{display:flex;gap:.9rem;flex-wrap:wrap;justify-content:center}
+  @media (max-height:640px){ .gora h1{font-size:1rem} .karta{padding:.7rem .8rem} .info{min-height:1.2em;font-size:.85rem} }
+  /* ---- DUŻY EKRAN: gra nie ma wyglądać jak telefon rozciągnięty na monitorze (Wojtek 2026-09-07) ---- */
+  @media (min-width:900px) and (min-height:520px){
+    main{max-width:1040px;padding:0 1.4rem 1rem;gap:.9rem}
+    /* „Wróć" ma stać nad kolumną z treścią, nie przy krawędzi okna (Wojtek 2026-09-07) */
+    .gora{max-width:1040px;width:100%;margin:0 auto;padding:.9rem 1.4rem .6rem}
+    .start{grid-template-columns:1fr 1fr;column-gap:2rem;row-gap:1.3rem;align-content:start;padding-bottom:2rem}
+    .start .tytul{grid-column:1/-1;font-size:2.6rem}
+    .start .opcje-grupa:first-of-type{grid-column:1/-1}
+    .start-btn,.rekordy,.linki-start{grid-column:1/-1}
+    .start-btn{max-width:420px;justify-self:center;margin-top:.6rem}
+    .segment{grid-template-columns:repeat(4,1fr)}
+    .segment.dwa{grid-template-columns:repeat(4,1fr)}
+    .opcje-grupa[data-runda] .segment{grid-template-columns:repeat(2,1fr)}
+    /* „Zakres" ma sięgać tak nisko jak dwa wiersze obok, w kolumnie „Czas na odpowiedź" (Wojtek 2026-09-07) */
+    .start .opcje-grupa:has(.segment[data-opcja="czas"]),
+    .start .opcje-grupa:has(.segment[data-opcja="zakres"]){grid-template-rows:auto 1fr}
+    .start .opcje-grupa:has(.segment[data-opcja="zakres"]) .segment{height:100%}
+    /* klawiatura pod działaniem, nie obok — cały blok gry wyśrodkowany (Wojtek 2026-09-07) */
+    .gra.aktywna{flex-direction:column;max-width:620px;width:100%;margin:0 auto;gap:.8rem}
+    .gra .karta{flex:1 1 auto;min-height:0}
+    .gra .klawiatura{width:100%;max-width:520px;align-self:center}
+    .dzialanie{font-size:clamp(2.2rem,4.4vw,3.4rem)}
+    .odp{font-size:clamp(2.4rem,4.6vw,3.4rem)}
+    .kl{min-height:clamp(52px,7.5vh,72px)}
+    .koniec.aktywna{max-width:100%;margin:0;width:100%}
+    /* wykres i mapa nie rozciągają się na całą szerokość okna (Wojtek 2026-09-08) */
+    .wykres{max-width:560px}
+    .trend,.staty{max-width:700px}
+    /* mapa tabliczki nie musi rozciągać się na całą szerokość okna (Wojtek 2026-09-08) */
+    .mapa{max-width:520px}
+    .mapa .c{font-size:.7rem}
+    .staty{grid-template-columns:repeat(3,1fr)}
+    .um{font-size:.92rem}
+  }
+  /* Pasek przewijania w barwach strony (Wojtek 2026-09-08) — cienki, pomarańczowy, na tle papieru */
+  html{scrollbar-width:thin;scrollbar-color:var(--marker) transparent}
+  .start,.koniec,.okno-karta p,.historia,.tablica{scrollbar-width:thin;scrollbar-color:var(--marker) transparent}
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--marker);border:3px solid var(--papier);border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:#DE8F10}
+  ::-webkit-scrollbar-corner{background:transparent}
+/* ==== przyciski szkicowe (Wojtek 2026-09-06): TYLKO wariant A „klocek” (Wojtek: „zastosuj TYLKO A!”) ==== */
+.szk,.btn{--kolor:var(--marker);--dx:6px;--dy:6px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:50px;padding:.55rem 1.35rem;
+  font-family:var(--dysp);font-weight:800;font-size:1.05rem;line-height:1.15;color:var(--atrament);text-decoration:none;background:var(--karta);
+  border:2.5px solid var(--atrament);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;cursor:pointer;user-select:none;
+  box-shadow:var(--dx) var(--dy) 0 0 var(--kolor),var(--dx) var(--dy) 0 2.5px var(--atrament);transition:transform .08s,box-shadow .08s;filter:none}
+.szk:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:calc(var(--dx) + 1px) calc(var(--dy) + 1px) 0 0 var(--kolor),calc(var(--dx) + 1px) calc(var(--dy) + 1px) 0 2.5px var(--atrament);filter:none;color:var(--atrament)}
+.szk:active,.btn:active{transform:translate(var(--dx),var(--dy));box-shadow:0 0 0 0 var(--kolor),0 0 0 2.5px var(--atrament)}
+.szk.k6,.btn.k6{--kolor:var(--k6,#1D7A5F)} .szk.k4,.btn.k4{--kolor:var(--k4,#8E44AD)} .szk.k5,.btn.k5{--kolor:var(--k5,#B45309)}
+.szk.akcent,.btn.akcent{--kolor:var(--akcent)} .szk.marker,.btn.marker{--kolor:var(--marker)} .szk.cichy,.btn.cichy{--kolor:var(--linia)}
+.szk.maly,.btn.maly{--dx:5px;--dy:5px;min-height:42px;padding:.4rem 1rem;font-size:.92rem;border-width:2px}
+.szk:disabled{opacity:.6;cursor:default;transform:none}
+.szk .ikona,.btn .ikona,.szk .ik,.btn .ik{width:1.1em;height:1.1em;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+.szk[hidden],.btn[hidden]{display:none!important}
+/* ---- C: odpowiedzi do wyboru — „cichy szkic z markerem” (Wojtek 2026-09-06: A = akcje, C = wybór odpowiedzi) ---- */
+.wyb{position:relative;display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.05rem;min-height:46px;font-family:var(--dysp);font-weight:700;font-size:.98rem;line-height:1.2;color:var(--atrament);
+  background:var(--karta);border:2px solid var(--atrament);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:none;cursor:pointer;text-align:left;transition:transform .1s;opacity:1}
+.wyb::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:6px;background:var(--marker);border-radius:4px;transform:rotate(-1deg) scaleX(0);transform-origin:left;transition:transform .15s;pointer-events:none}
+.wyb:hover:not(:disabled){transform:translateY(-1px);border-color:var(--atrament)} .wyb:hover:not(:disabled)::after{transform:rotate(-1deg) scaleX(1)}
+.wyb:disabled{cursor:default;opacity:.85}
+.wyb.dobra{background:var(--akcent-tlo,#DDEFE6)!important;border-color:var(--akcent)!important;color:var(--akcent-ciemny,#155C48)!important;opacity:1;text-decoration:none}
+.wyb.zla{background:var(--zle-tlo,#FBE3DA)!important;border-color:var(--zle,#C4552E)!important;color:#7A2E14!important;opacity:1;text-decoration:none}
+.wyb.dobra::after,.wyb.zla::after{display:none}
+.wyb.blok{display:grid;gap:.35rem;width:100%;min-height:0} .wyb.srodek{justify-content:center;text-align:center}
+.wyb.blok b{font-family:var(--dysp);font-size:1.2rem} .wyb.blok small{font-family:var(--font);font-weight:400;color:var(--szary);font-size:.85rem;line-height:1.35}
+
+  /* ---- STOP PO BŁĘDZIE (Wojtek 2026-09-12) -------------------------------------
+     Zła odpowiedź zatrzymuje grę: poprawna odpowiedź jest duża i widoczna, a dalej
+     idzie się dopiero przyciskiem. Zegar kolejnego pytania rusza po kliknięciu,
+     więc czytanie poprawnej odpowiedzi nic nie kosztuje. ------------------------- */
+  .poprawka{display:none;flex-direction:column;align-items:center;gap:.1rem;text-align:center;
+    background:var(--zle-tlo);border:2.5px solid var(--zle);border-radius:16px;padding:.6rem 1.2rem}
+  .gra.pauza .poprawka{display:flex}
+  .poprawka .et{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8A3A1C}
+  .poprawka .tr{font-family:var(--dysp);font-weight:800;line-height:1.05;color:#7A2E14;
+    font-size:clamp(2.1rem,9.5vw,3.4rem);word-break:break-word}
+  /* w pauzie to poprawna odpowiedź ma być największa — błędna schodzi na drugi plan */
+  .gra.pauza .odp{font-size:clamp(1.3rem,5.5vw,1.8rem);opacity:.65;border-bottom-width:2px}
+  .gra.pauza .dzialanie{font-size:clamp(1.6rem,7vw,2.2rem);opacity:.8}
+  .gra.pauza .info{font-size:.85rem}
+  .gra.pauza .klawiatura{display:none}
+  .dalej-blok{display:none;grid-template-columns:1fr 2.1fr;gap:.5rem;align-items:stretch;flex:0 0 auto}
+  .gra.pauza .dalej-blok{display:grid}
+  .dalej-blok .szk{width:100%;min-height:clamp(54px,10.5vh,78px)}
+  .dalej-blok #dalejBtn{font-size:clamp(1.15rem,5vw,1.55rem)}
+  .dalej-blok #dalejBtn[disabled]{opacity:.4;cursor:default}
+  .dalej-blok .szk[disabled]{opacity:.4;cursor:default}
+
+  /* Jak się do tego dojść — po KAŻDEJ złej odpowiedzi (Wojtek 2026-09-12) */
+  .poprawka .jak{font-family:var(--font);font-weight:500;font-size:.92rem;line-height:1.45;
+    color:#6B3A22;max-width:22rem;margin:.15rem auto 0;border-top:1.5px dashed rgba(122,46,20,.3);padding-top:.45rem}
+  .poprawka .jak b{font-weight:800;color:#7A2E14}
+  .poprawka .jak .krok{display:block}
+
+  /* ---- aplikacja na telefonie: miejsce na zegar u góry i pasek u dołu ekranu ---- */
+  .gora{padding-top:calc(.7rem + env(safe-area-inset-top,0px))}
+  main{padding-bottom:calc(.6rem + env(safe-area-inset-bottom,0px))}
+  body{overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  .start,.koniec{padding-right:8px;margin-right:-8px}   /* cień klocka „Start” nie jest ucięty */
+  body.na-starcie .gora{padding-bottom:0;margin-bottom:0!important}
+  body.na-starcie .wroc{display:none}
+  .gora{margin-bottom:.3rem}
+  @media (max-width:899px){.start .tytul{font-size:min(1.9rem,6.9vw);white-space:nowrap}}
+  /* ---- po błędzie: przepisz poprawny wynik ---- */
+  .gra.pauza .karta{overflow:auto;justify-content:safe center}
+  .gra.pauza .klawiatura{display:grid} .gra.pauza .dalej-blok{display:none}
+  .gra.pauza.przepisane .klawiatura{display:none} .gra.pauza.przepisane .dalej-blok{display:grid}
+  .gra.pauza .dzialanie,.gra.pauza .info:empty,.gra.pauza .odp:empty{display:none}
+  .gra.pauza .odp{min-height:0;border:0;line-height:1.1}
+  .gra.pauza.czeka .kl:not([data-k="stop"]){opacity:.45}
+  .poprawka{padding:.45rem .9rem .6rem;width:100%}
+  .poprawka .tr{font-size:clamp(1.9rem,9vw,3rem)}
+  .poprawka .pet{font-family:var(--dysp);font-weight:700;color:var(--atrament);margin-top:.35rem}
+  .poprawka .przepis{font-family:var(--dysp);font-weight:800;font-size:1.9rem;line-height:1.15;min-height:1.25em;min-width:3.6ch;color:var(--atrament);background:#fff;border:2px solid var(--atrament);border-radius:12px}
+  .poprawka .przepis.dobra{color:var(--akcent-ciemny);border-color:var(--akcent)}
+  .poprawka .przepis.zla{border-color:var(--zle);animation:drgnij .3s}
+  @keyframes drgnij{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @media (max-height:700px){
+    .gra.pauza .kl{min-height:46px} .poprawka{padding:.3rem .7rem .4rem} .poprawka .tr{font-size:1.75rem}
+    .poprawka .jak{font-size:.85rem;line-height:1.3;padding-top:.25rem} .poprawka .pet{margin-top:.1rem} .poprawka .przepis{font-size:1.5rem}
+  }
+</style>
+</head>
+<body class="na-starcie">
+<header class="gora">
+  <button class="wroc szk maly cichy" id="wroc" type="button">← Wróć</button>
+  <div class="wynik">
+    <span>Punkty <b id="punkty">0</b></span>
+    <span class="seria" id="seria" hidden>seria 0</span>
+    <button class="glosnik" id="glosnik" type="button" aria-label="Wyłącz dźwięki">🔊</button>
+  </div>
+</header>
+
+<main>
+  <!-- ekran startowy -->
+  <section class="start" id="start">
+    <h1 class="tytul">Tabliczka mnożenia <span class="wyroz">na czas</span></h1>
+    <div class="opcje-grupa"><div class="et">Kto gra?</div>
+      <div class="profile" id="profile"></div>
+      <div class="profil-akcje"><button type="button" id="prof-zmien">zmień imię</button><button type="button" id="prof-usun">usuń profil</button><span>· wyniki zapisują się w tym telefonie, osobno dla każdej osoby</span></div></div>
+    <div class="opcje-grupa"><div class="et">Czas na odpowiedź</div>
+      <div class="segment dwa" data-opcja="czas"><button class="tryb" data-v="20" type="button"><b>20 s</b><span>bardzo łatwo</span></button><button class="tryb" data-v="10" type="button"><b>10 s</b><span>spokojnie</span></button><button class="tryb aktywny" data-v="7" type="button"><b>7 s</b><span>normalnie</span></button><button class="tryb" data-v="5" type="button"><b>5 s</b><span>mistrz</span></button><button class="tryb pelny" data-v="0" type="button"><b>Bez czasu</b><span>zegar nie goni, ale czas i tak mierzymy</span></button></div></div>
+    <div class="opcje-grupa"><div class="et">Zakres</div>
+      <div class="segment dwa" data-opcja="zakres"><button class="tryb aktywny" data-v="all" type="button"><b>Cała tabliczka</b><span>1–10</span></button><button class="tryb" data-v="latwe" type="button"><b>Łatwe</b><span>do 5</span></button><button class="tryb" data-v="trudne" type="button"><b>Trudne</b><span>6–9</span></button><button class="tryb" data-v="slabe" type="button"><b>Słabe punkty</b><span>z mojej mapy</span></button></div></div>
+    <div class="opcje-grupa"><div class="et">Runda</div>
+      <div class="segment dwa" data-opcja="ile"><button class="tryb" data-v="10" type="button"><b>10 pytań</b><span>krótko</span></button><button class="tryb aktywny" data-v="20" type="button"><b>20 pytań</b><span>pełna runda</span></button></div></div>
+    <button class="szk marker start-btn" id="graj" type="button">Start</button>
+    <div class="rekordy" id="rekordy"></div>
+    <div class="linki-start"><button class="szk maly cichy" id="postep-btn" type="button">Mój postęp</button><button class="szk maly cichy" id="najlepsi-btn" type="button">Najlepsi gracze</button><button class="szk maly cichy" id="zasady-btn" type="button">Jak liczą się punkty?</button></div>
+  </section>
+
+  <!-- gra -->
+  <section class="gra" id="gra">
+    <div class="postep"><span id="nr">1 / 20</span><div class="pasek"><i id="pasek"></i></div><span id="dopisek" class="reka">start</span></div>
+    <div class="karta">
+      <div class="czas" id="czas"><i id="czasPasek"></i></div>
+      <div class="pkt-lecą" id="pktLeca">+0</div>
+      <div class="dzialanie" id="dzialanie">7<span class="x">×</span>8</div>
+      <div class="odp pusta" id="odp"></div>
+      <div class="info" id="info"></div>
+      <div class="poprawka" id="poprawka"><span class="et">poprawna odpowiedź</span><span class="tr" id="poprawkaTresc"></span><span class="jak" id="poprawkaJak"></span><span class="pet">Przepisz wynik</span><span class="przepis" id="przepis"></span></div>
+    </div>
+    <div class="klawiatura" id="klawiatura">
+      <button class="kl" type="button" data-k="1">1</button><button class="kl" type="button" data-k="2">2</button><button class="kl" type="button" data-k="3">3</button>
+      <button class="kl" type="button" data-k="4">4</button><button class="kl" type="button" data-k="5">5</button><button class="kl" type="button" data-k="6">6</button>
+      <button class="kl" type="button" data-k="7">7</button><button class="kl" type="button" data-k="8">8</button><button class="kl" type="button" data-k="9">9</button>
+      <button class="kl cofnij" type="button" data-k="cofnij" aria-label="Skasuj">⌫</button><button class="kl" type="button" data-k="0">0</button><button class="kl pomin" type="button" data-k="stop">Przerwij</button>
+    </div>
+    <div class="dalej-blok" id="dalejBlok">
+      <button class="szk cichy" type="button" id="pauzaStop">Przerwij</button><button class="szk marker" type="button" id="dalejBtn">Następne →</button>
+    </div>
+  </section>
+
+  <!-- koniec -->
+  <section class="koniec" id="koniec"></section>
+</main>
+<div class="okno" id="okno" role="dialog" aria-modal="true"><div class="okno-karta"><h3 id="okno-tytul"></h3><p id="okno-tekst"></p><input id="okno-pole" type="text" maxlength="14" autocomplete="off" hidden><div class="akcje"><button class="szk maly cichy" id="okno-anuluj" type="button">Anuluj</button><button class="szk maly marker" id="okno-ok" type="button">OK</button></div></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ====== USTAWIENIA (tu się kręci gałkami) ======
+  var CZAS_S = 7;               // czas na odpowiedź (nadpisywany wyborem na starcie)
+  var ILE = 20;                 // pytań w rundzie (bez powtórek)
+  var BAZA = 10, ZA_TRUDNOSC = 5;   // punkty bazowe = BAZA + ZA_TRUDNOSC * trudność(0–5)
+  var MNOZNIK_MAX = 2.0;        // odpowiedź natychmiast: ×2; na ostatniej sekundzie: ×1
+  var WSP_CZASU = {0:0.5, 20:0.6, 10:0.85, 7:1.0, 5:1.2};   // 0 = gra bez zegara   // punkty × współczynnik trybu: 20 s daje mniej, 5 s więcej (Wojtek 2026-09-07)
+  var SERIA_BONUS = 0.1, SERIA_MAX = 0.5;   // każda kolejna dobra +10%, najwyżej +50%
+  var KLASA = {1:0, 2:0, 10:0, 3:1, 4:1, 5:1, 6:2, 7:2, 8:2, 9:2};   // trudność czynnika
+  var PARY_TRUDNE = ["6x7","6x8","6x9","7x8","7x9","8x9"];           // pary z dodatkowym +1
+  var WOLNO_S = 4;              // średni czas ≥ 4 s = „wolno” na mapie
+  // ==============================================
+
+  function trudnosc(a, b){ var t = KLASA[a] + KLASA[b]; var k = Math.min(a, b) + "x" + Math.max(a, b); if(PARY_TRUDNE.indexOf(k) >= 0) t++; return t; }
+  function klucz(a, b){ return Math.min(a, b) + "x" + Math.max(a, b); }
+
+  // ---------- dźwięki (ze starej gry, przez Web Audio — bez opóźnienia na iPhonie) ----------
+  var DZWIEKI = "audio/", dzwiekWl = czytaj("tabliczka:dzwiek", true), kontekst = null, probki = {};
+  function odblokujDzwiek(){
+    var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    if(!kontekst){
+      try { kontekst = new AC(); } catch(e){ return; }
+      ["klik-klocek", "klik-cofniecie", "dobra-odpowiedz-podstawowa", "zla-odpowiedz", "trzy-dobre-odpowiedzi", "piec-dobrych-odpowiedzi"].forEach(function(n){
+        fetch(DZWIEKI + n + ".mp3").then(function(r){ return r.arrayBuffer(); })
+          .then(function(b){ kontekst.decodeAudioData(b, function(p){ probki[n + ".mp3"] = p; }, function(){}); }).catch(function(){});
+      });
+    }
+    if(kontekst.state !== "running") kontekst.resume().catch(function(){});
+  }
+  document.addEventListener("pointerdown", odblokujDzwiek, true);
+  document.addEventListener("click", odblokujDzwiek, true);
+  function graj(nazwa, glosnosc){
+    if(!dzwiekWl || !kontekst || !probki[nazwa]) return;
+    try { var z = kontekst.createBufferSource(), g = kontekst.createGain(); z.buffer = probki[nazwa]; g.gain.value = glosnosc || 0.7; z.connect(g); g.connect(kontekst.destination); z.start(); } catch(e){}
+  }
+  function klik(){ graj("klik-klocek.mp3", 0.3); }
+  function odswiezGlosnik(){ var b = $("glosnik"); b.textContent = dzwiekWl ? "🔊" : "🔇"; b.setAttribute("aria-label", dzwiekWl ? "Wyłącz dźwięki" : "Włącz dźwięki"); }
+  $("glosnik").addEventListener("click", function(){ dzwiekWl = !dzwiekWl; pisz("tabliczka:dzwiek", dzwiekWl); odswiezGlosnik(); if(dzwiekWl) graj("dobra-odpowiedz-podstawowa.mp3", 0.5); });
+  odswiezGlosnik();
+
+  function naStart(){
+    clearTimeout(timer); clearTimeout(timerMalo); clearTimeout(timerDalej); clearTimeout(timerNast); zablokowane = true; biezacy = null;
+    $("gra").className = "gra"; $("koniec").classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy();
+  }
+  // to samo pytanie od nowa, z pełnym zegarem (po okienku albo po powrocie do aplikacji)
+  function ponowPytanie(){ kolejka.unshift(biezacy); nr--; nastepne(); }
+  function wGrze(){ return $("gra").classList.contains("aktywna"); }
+  $("wroc").addEventListener("click", function(){
+    klik();
+    if(!wGrze() || !odpowiedzi){ naStart(); return; }
+    clearTimeout(timer); clearTimeout(timerMalo); clearTimeout(timerNast);
+    pytaj({tytul:"Przerwać rundę?", tekst:"Punkty z tej rundy się nie zapiszą.", ok:"Przerwij", anuluj:"Gram dalej"}).then(function(t){
+      if(t){ naStart(); return; }
+      if(wPauzie()) return;
+      if(zablokowane) nastepne(); else ponowPytanie();
+    });
+  });
+  // zegar nie biegnie, gdy aplikacja jest schowana
+  document.addEventListener("visibilitychange", function(){
+    if(!wGrze() || wPauzie() || zablokowane || !biezacy || $("okno").classList.contains("otwarte")) return;
+    if(document.hidden){ clearTimeout(timer); clearTimeout(timerMalo); } else ponowPytanie();
+  });
+
+  // ---------- pamięć: statystyki każdego przykładu (błędy, czasy) ----------
+  // ====== własne okienko: pytaj({tytul, tekst, pole, wartosc, ok, anuluj}) → Promise(wpis | true | null) ======
+  function pytaj(o){
+    return new Promise(function(res){
+      var okno = $("okno"), pole = $("okno-pole"), bOk = $("okno-ok"), bAn = $("okno-anuluj");
+      $("okno-tytul").textContent = o.tytul || ""; $("okno-tekst").textContent = o.tekst || ""; $("okno-tekst").hidden = !o.tekst;
+      pole.hidden = !o.pole; pole.value = o.wartosc || ""; pole.maxLength = o.max || 14;
+      bOk.textContent = o.ok || "OK"; bAn.hidden = o.anuluj === false; bAn.textContent = o.anuluj || "Anuluj";
+      okno.classList.add("otwarte");
+      function zamknij(v){ okno.classList.remove("otwarte"); bOk.onclick = bAn.onclick = okno.onclick = null; document.removeEventListener("keydown", kl); res(v); }
+      function kl(ev){ if(ev.key === "Escape") zamknij(null); if(ev.key === "Enter" && o.pole){ ev.preventDefault(); bOk.click(); } }
+      bOk.onclick = function(){ klik(); zamknij(o.pole ? pole.value.trim() : true); };
+      bAn.onclick = function(){ klik(); zamknij(null); };
+      okno.onclick = function(ev){ if(ev.target === okno) zamknij(null); };
+      document.addEventListener("keydown", kl);
+      $("okno-tekst").scrollTop = 0;
+      if(o.pole) setTimeout(function(){ pole.focus(); pole.select(); }, 50);
+    });
+  }
+  function powiedz(tytul, tekst){ return pytaj({tytul:tytul, tekst:tekst, anuluj:false}); }
+  // ====== PROFILE: 2–3 osoby na jednym telefonie, wszystko w localStorage, osobno dla każdej ======
+  function inicjal(n){ return (n || "?").trim().charAt(0).toUpperCase(); }
+  function czytaj(k, dom){ try { var v = localStorage.getItem(k); return v === null ? dom : JSON.parse(v); } catch(e){ return dom; } }
+  function pisz(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  // Jedna lista graczy dla wszystkich gier (Wojtek 2026-09-08): profil zakłada się raz,
+  // a wyniki każdej gry leżą pod jej własnym prefiksem, przy tym samym id gracza.
+  var profile = czytaj("gracz:profile", null);
+  if(!profile || !profile.lista || !profile.lista.length){
+    var lista = [], widziane = {}, aktywny = "";
+    ["gracz", "tabliczka", "dzielenie", "rachmistrz"].forEach(function(g){   // scal, co już jest na tym urządzeniu
+      var stary = czytaj(g + ":profile", null);
+      if(!stary || !stary.lista) return;
+      if(!aktywny) aktywny = stary.aktywny;
+      stary.lista.forEach(function(x){ if(x && x.id && !widziane[x.id]){ widziane[x.id] = 1; lista.push({id:x.id, nazwa:x.nazwa}); } });
+    });
+    if(!lista.length) lista = [{id:"p1", nazwa:"Aniela"}];
+    if(!widziane[aktywny]) aktywny = lista[0].id;
+    profile = {lista: lista, aktywny: aktywny};
+    var stare = czytaj("tabliczka:staty", null); if(stare){ pisz("tabliczka:staty:" + lista[0].id, stare); }
+    try { Object.keys(localStorage).forEach(function(k){ if(k.indexOf("tabliczka:rekord:") === 0 && k.split(":").length === 5){ localStorage.setItem("tabliczka:rekord:" + lista[0].id + ":" + k.slice("tabliczka:rekord:".length), localStorage.getItem(k)); } }); } catch(e){}
+    pisz("gracz:profile", profile);
+  }
+  function profilId(){ return profile.aktywny; }
+  function profilObiekt(){ return profile.lista.filter(function(p){ return p.id === profile.aktywny; })[0] || profile.lista[0]; }
+  var STAT_KLUCZ = "tabliczka:staty:" + profilId();
+  var staty = czytaj(STAT_KLUCZ, {});
+  function zapiszStaty(){ pisz(STAT_KLUCZ, staty); }
+  function wczytajProfil(){ STAT_KLUCZ = "tabliczka:staty:" + profilId(); staty = czytaj(STAT_KLUCZ, {}); }
+  function historiaKlucz(){ return "tabliczka:historia:" + profilId(); }
+  function historia(){ return czytaj(historiaKlucz(), []); }
+  function dopiszHistorie(w){ var h = historia(); h.push(w); if(h.length > 300) h = h.slice(-300); pisz(historiaKlucz(), h); }
+  function rysujProfile(){
+    var w = $("profile"); w.innerHTML = "";
+    profile.lista.forEach(function(p){
+      var b = document.createElement("button"); b.type = "button"; b.className = "profil" + (p.id === profile.aktywny ? " aktywny" : "");
+      b.innerHTML = '<span class="e">' + inicjal(p.nazwa) + '</span>' + e(p.nazwa); b.dataset.id = p.id;
+      b.addEventListener("click", function(){ klik(); profile.aktywny = p.id; pisz("gracz:profile", profile); wczytajProfil(); rysujProfile(); pokazRekordy(); });
+      w.appendChild(b);
+    });
+    if(profile.lista.length < 3){
+      var d = document.createElement("button"); d.type = "button"; d.className = "profil dodaj"; d.innerHTML = '<span class="e">＋</span>dodaj osobę';
+      d.addEventListener("click", function(){
+        klik();
+        pytaj({tytul:"Kto gra?", tekst:"Wpisz imię. Wyniki zapiszą się osobno dla tej osoby.", pole:true, ok:"Dodaj"}).then(function(n){
+          if(!n) return; n = n.slice(0, 14);
+          var id = "p" + Date.now().toString(36);
+          profile.lista.push({id:id, nazwa:n}); profile.aktywny = id; pisz("gracz:profile", profile); wczytajProfil(); rysujProfile(); pokazRekordy();
+        });
+      });
+      w.appendChild(d);
+    }
+  }
+  $("prof-zmien").addEventListener("click", function(){
+    var p = profilObiekt();
+    pytaj({tytul:"Nowe imię", pole:true, wartosc:p.nazwa, ok:"Zapisz"}).then(function(n){ if(!n) return; p.nazwa = n.slice(0, 14); pisz("gracz:profile", profile); rysujProfile(); pokazRekordy(); });
+  });
+  $("prof-usun").addEventListener("click", function(){
+    if(profile.lista.length < 2){ powiedz("Nie da się", "Musi zostać co najmniej jeden profil."); return; }
+    var p = profilObiekt();
+    pytaj({tytul:"Usunąć profil?", tekst:"„" + p.nazwa + "” zniknie razem z mapą, rekordami i historią.", ok:"Usuń"}).then(function(t){ if(!t) return;
+    try { localStorage.removeItem("tabliczka:staty:" + p.id); localStorage.removeItem("tabliczka:historia:" + p.id);
+      Object.keys(localStorage).forEach(function(k){ if(k.indexOf("tabliczka:rekord:" + p.id + ":") === 0) localStorage.removeItem(k); }); } catch(e){}
+    profile.lista = profile.lista.filter(function(x){ return x.id !== p.id; }); profile.aktywny = profile.lista[0].id;
+    pisz("gracz:profile", profile); wczytajProfil(); rysujProfile(); pokazRekordy();
+    });
+  });
+  function stat(k){ return staty[k] || (staty[k] = {n:0, zle:0, czas:0}); }   // n = dobre odpowiedzi, czas = suma czasów dobrych
+  function ocena(k){ var s = staty[k]; if(!s || (s.n + s.zle) === 0) return ""; if(s.zle > 0 && s.zle >= s.n / 2) return "zle"; if(s.n && s.czas / s.n >= WOLNO_S) return "wolno"; if(s.zle > 0 && s.n < 3) return "wolno"; return "ok"; }
+
+  // ---------- opcje ----------
+  var opcje = {czas:"7", zakres:"all", ile:"20"};
+  document.querySelectorAll(".segment[data-opcja] .tryb").forEach(function(b){
+    b.addEventListener("click", function(){
+      klik(); var grupa = b.parentNode; opcje[grupa.dataset.opcja] = b.dataset.v;
+      grupa.querySelectorAll(".tryb").forEach(function(x){ x.classList.remove("aktywny"); }); b.classList.add("aktywny"); pokazRekordy();
+    });
+  });
+  function ustawieniaKlucz(){ return opcje.czas + ":" + opcje.zakres + ":" + opcje.ile; }
+  function rekordKlucz(){ return "tabliczka:rekord:" + profilId() + ":" + ustawieniaKlucz(); }
+  function pokazRekordy(){ var r = 0; try { r = parseInt(localStorage.getItem(rekordKlucz()) || "0", 10); } catch(e){} var p = profilObiekt(); $("rekordy").textContent = (r ? p.nazwa + ": rekord w tych ustawieniach " + r + " pkt" : p.nazwa + ": jeszcze bez rekordu w tych ustawieniach") + " · rund: " + historia().filter(function(h){ return h.u === ustawieniaKlucz(); }).length; }
+  rysujProfile(); pokazRekordy();
+
+  // ---------- losowanie rundy ----------
+  function pula(){
+    var min = 1, max = 10, lista = [];
+    if(opcje.zakres === "latwe") max = 5;
+    for(var a = min; a <= max; a++) for(var b = min; b <= max; b++){
+      if(opcje.zakres === "trudne" && !(a >= 6 && a <= 9 && b >= 6 && b <= 9)) continue;
+      lista.push([a, b]);
+    }
+    if(opcje.zakres === "slabe"){
+      var slabe = lista.filter(function(p){ var o = ocena(klucz(p[0], p[1])); return o === "zle" || o === "wolno"; });
+      if(slabe.length >= 6) lista = slabe;   // za mało danych → cała tabliczka
+    }
+    return lista;
+  }
+  function waga(p){
+    var k = klucz(p[0], p[1]), s = staty[k], w = 1 + trudnosc(p[0], p[1]);   // trudniejsze częściej
+    if(s){ if(s.zle) w += 2 * s.zle; if(s.n && s.czas / s.n >= WOLNO_S) w += 2; if(s.n >= 5 && !s.zle) w = Math.max(0.4, w - 2); }   // opanowane rzadziej
+    return w;
+  }
+  // Runda na tablicę (20 pytań, zakres all/latwe/trudne) ma STAŁY skład wg trudności — każdy gracz dostaje tę samą
+  // pulę punktów do zdobycia (Wojtek 2026-09-07: „żeby było sprawiedliwie"). Wewnątrz poziomu losuje się z wagami
+  // (błędy i wolne częściej), bo to nie zmienia punktów. Gdy w poziomie brakuje par, para wraca w odwróconej kolejności.
+  var SKLAD = {all:{0:2, 1:3, 2:5, 3:5, 4:2, 5:3}, latwe:{0:4, 1:8, 2:8}, trudne:{4:8, 5:12}};
+  function losujSprawiedliwie(lista, sklad){
+    var wynik = [], uzyte = {};
+    Object.keys(sklad).forEach(function(poziom){
+      var kand = lista.filter(function(p){ return trudnosc(p[0], p[1]) === +poziom; });
+      var n = sklad[poziom];
+      for(var runda = 0; runda < 2 && n > 0 && kand.length; runda++){
+        var k = kand.slice();
+        while(n > 0 && k.length){
+          var suma = 0, wagi = k.map(function(p){ var w = waga(p); suma += w; return w; });
+          var r = Math.random() * suma, i = 0; while(i < wagi.length - 1 && (r -= wagi[i]) > 0) i++;
+          var p = k.splice(i, 1)[0], kl = klucz(p[0], p[1]);
+          if(uzyte[kl]) wynik.push(uzyte[kl] === 1 ? [p[1], p[0]] : p); else wynik.push(Math.random() < 0.5 ? p : [p[1], p[0]]);
+          uzyte[kl] = (uzyte[kl] || 0) + 1; n--;
+        }
+      }
+    });
+    for(var i = wynik.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = wynik[i]; wynik[i] = wynik[j]; wynik[j] = t; }
+    // ta sama para nie może iść dwa razy pod rząd
+    for(var i = 1; i < wynik.length; i++){
+      if(klucz(wynik[i][0], wynik[i][1]) === klucz(wynik[i-1][0], wynik[i-1][1])){
+        for(var j = i + 1; j < wynik.length; j++){ if(klucz(wynik[j][0], wynik[j][1]) !== klucz(wynik[i-1][0], wynik[i-1][1])){ var t2 = wynik[i]; wynik[i] = wynik[j]; wynik[j] = t2; break; } }
+      }
+    }
+    return wynik;
+  }
+  function losuj(lista, ile){
+    if(ile === 20 && SKLAD[opcje.zakres]) return losujSprawiedliwie(lista, SKLAD[opcje.zakres]);
+    var wynik = [], ostatniKlucz = "";
+    var kandydaci = lista.slice();
+    while(wynik.length < ile && kandydaci.length){
+      var suma = 0, wagi = kandydaci.map(function(p){ var w = waga(p); suma += w; return w; });
+      var r = Math.random() * suma, i = 0; while(i < wagi.length - 1 && (r -= wagi[i]) > 0) i++;
+      var p = kandydaci.splice(i, 1)[0];
+      // bez tego samego przykładu (także odwróconego) w rundzie
+      kandydaci = kandydaci.filter(function(q){ return klucz(q[0], q[1]) !== klucz(p[0], p[1]); });
+      wynik.push(Math.random() < 0.5 ? p : [p[1], p[0]]);
+    }
+    return wynik;
+  }
+
+  // ---------- stan rundy ----------
+  var kolejka = [], nr = 0, punkty = 0, seria = 0, wpis = "", biezacy = null, start = 0, timer = null, zablokowane = false, timerMalo = null, timerDalej = null, timerNast = null, przepisywanie = false;
+  var dobre = 0, zle = 0, sumaCzas = 0, doPowtorki = {}, odpowiedzi = 0, rozmiarRundy = 0;
+
+  function odswiezWynik(){ $("punkty").textContent = punkty; var s = $("seria"); s.hidden = seria < 2; s.textContent = "seria " + seria; }
+
+  function zacznij(){
+    CZAS_S = parseInt(opcje.czas, 10); ILE = parseInt(opcje.ile, 10);
+    kolejka = losuj(pula(), ILE); rozmiarRundy = kolejka.length;
+    nr = 0; punkty = 0; seria = 0; dobre = 0; zle = 0; sumaCzas = 0; doPowtorki = {}; odpowiedzi = 0;
+    $("start").style.display = "none"; document.body.classList.remove("na-starcie"); $("koniec").classList.remove("aktywna"); $("gra").className = "gra aktywna";
+    var pl0 = $("pktLeca"); pl0.textContent = ""; pl0.classList.remove("pokaz");
+    odswiezWynik(); nastepne();
+  }
+
+
+  function kroki(){ return Array.prototype.slice.call(arguments).filter(Boolean)
+    .map(function(x){ return '<span class="krok">' + x + '</span>'; }).join(""); }
+  // Który czynnik ma najwygodniejszy trik — od najprostszego do najtrudniejszego.
+  var PORZADEK = [1, 10, 2, 5, 9, 4, 8, 3, 6, 7];
+  function jakMnozyc(a, b){
+    // b = czynnik z trikiem, a = ten drugi
+    if(PORZADEK.indexOf(a) < PORZADEK.indexOf(b)){ var p = a; a = b; b = p; }
+    var w = a * b;
+    if(b === 1)  return kroki("Cokolwiek razy 1 to <b>to samo</b>: " + a + " · 1 = <b>" + a + "</b>");
+    if(b === 10) return kroki("Razy 10 — po prostu <b>dopisz zero</b>: " + a + " → <b>" + w + "</b>");
+    if(b === 2)  return kroki("Razy 2 to <b>podwojenie</b>: " + a + " + " + a + " = <b>" + w + "</b>");
+    if(b === 5)  return kroki("Razy 5 to <b>połowa z razy 10</b>:", a + " · 10 = " + (a * 10), (a * 10) + " : 2 = <b>" + w + "</b>");
+    if(b === 9)  return kroki("Razy 9 to <b>razy 10 minus raz</b>:", a + " · 10 = " + (a * 10), (a * 10) + " − " + a + " = <b>" + w + "</b>",
+                              "Sprawdzenie: cyfry wyniku dają 9 (" + String(w).split("").join(" + ") + " = " + String(w).split("").reduce(function(s, c){ return s + (+c); }, 0) + ")");
+    if(b === 4)  return kroki("Razy 4 to <b>podwój dwa razy</b>:", a + " → " + (a * 2) + " → <b>" + w + "</b>");
+    if(b === 8)  return kroki("Razy 8 to <b>podwój trzy razy</b>:", a + " → " + (a * 2) + " → " + (a * 4) + " → <b>" + w + "</b>");
+    if(b === 3)  return kroki("Razy 3 to <b>podwój i dodaj raz</b>:", a + " · 2 = " + (a * 2), (a * 2) + " + " + a + " = <b>" + w + "</b>");
+    if(b === 6)  return kroki("Razy 6 to <b>razy 3, a potem podwój</b>:", a + " · 3 = " + (a * 3), (a * 3) + " · 2 = <b>" + w + "</b>");
+    return kroki("Razy 7 rozbij na <b>razy 5 plus razy 2</b>:", a + " · 5 = " + (a * 5), a + " · 2 = " + (a * 2),
+                 (a * 5) + " + " + (a * 2) + " = <b>" + w + "</b>");
+  }
+
+  function nastepne(){
+    if(!kolejka.length){ koniec(); return; }
+    biezacy = kolejka.shift(); nr++; wpis = ""; zablokowane = false; przepisywanie = false; $("gra").className = "gra aktywna"; clearTimeout(timerDalej);
+    $("nr").textContent = Math.min(nr, rozmiarRundy) + " / " + rozmiarRundy + (nr > rozmiarRundy ? " · powtórka" : "");
+    $("pasek").style.width = Math.min(100, (nr - 1) / rozmiarRundy * 100) + "%";
+    $("dopisek").textContent = nr > rozmiarRundy ? "jeszcze raz to" : nr <= 3 ? "rozgrzewka" : nr < rozmiarRundy - 3 ? "leci" : "końcówka";
+    $("dzialanie").innerHTML = biezacy[0] + '<span class="x">×</span>' + biezacy[1];
+    var o = $("odp"); o.textContent = ""; o.className = "odp pusta";
+    // przed odpowiedzią linia zostaje pusta (Wojtek 2026-09-07: ten tekst zabiera miejsce);
+    // służy tylko na informację zwrotną po odpowiedzi
+    $("info").className = "info";
+    $("info").textContent = "";   // bez podpisu przy grze bez czasu (Wojtek 2026-09-10)
+    // pasek czasu (w trybie bez zegara pasek stoi pusty i nic nie odlicza)
+    var pas = $("czasPasek"); $("czas").className = "czas"; pas.style.transition = "none";
+    pas.style.transform = CZAS_S ? "scaleX(1)" : "scaleX(0)";
+    start = performance.now();
+    clearTimeout(timer); clearTimeout(timerMalo);
+    if(CZAS_S){
+      void pas.offsetWidth; pas.style.transition = "transform " + CZAS_S + "s linear"; pas.style.transform = "scaleX(0)";
+      timer = setTimeout(function(){ rozstrzygnij(null); }, CZAS_S * 1000);
+      timerMalo = setTimeout(function(){ if(!zablokowane && biezacy) $("czas").className = "czas malo"; }, Math.max(0, (CZAS_S - 2) * 1000));
+    }
+  }
+
+  function wpisz(c){
+    if(przepisywanie){ przepisz(c); return; }
+    if(zablokowane) return;
+    var poprawna = String(biezacy[0] * biezacy[1]);
+    if(c === "cofnij"){ wpis = wpis.slice(0, -1); graj("klik-cofniecie.mp3", 0.35); }
+    else { if(wpis.length >= poprawna.length) return; wpis += c; klik(); }
+    var o = $("odp"); o.textContent = wpis; o.className = "odp" + (wpis ? "" : " pusta");
+    if(wpis.length === poprawna.length) rozstrzygnij(wpis);
+  }
+
+  // Gra staje po błędzie. Zegar kolejnego pytania rusza dopiero w nastepne(),
+  // czyli po kliknięciu — czas na przeczytanie poprawnej odpowiedzi nic nie kosztuje.
+  // Poprawną odpowiedź trzeba przepisać; dopiero wtedy pojawia się „Dalej”.
+  function pauza(tresc, jak){
+    $("poprawkaTresc").innerHTML = tresc; $("poprawkaJak").innerHTML = jak;
+    var p = $("przepis"); p.textContent = ""; p.className = "przepis"; wpis = "";
+    $("gra").classList.add("pauza", "czeka");
+    // chwila blokady: rozpędzony palec nie wpisuje już cyfr do przepisywania
+    clearTimeout(timerDalej);
+    timerDalej = setTimeout(function(){ przepisywanie = true; $("gra").classList.remove("czeka"); }, 1200);
+  }
+  function przepisz(c){
+    var poprawna = String(biezacy[0] * biezacy[1]), p = $("przepis");
+    if(c === "cofnij"){ wpis = wpis.slice(0, -1); graj("klik-cofniecie.mp3", 0.35); } else { wpis += c; klik(); }
+    p.textContent = wpis; p.className = "przepis";
+    if(wpis.length < poprawna.length) return;
+    if(wpis !== poprawna){ wpis = ""; p.className = "przepis zla"; graj("zla-odpowiedz.mp3", 0.4); return; }
+    przepisywanie = false; p.className = "przepis dobra"; graj("dobra-odpowiedz-podstawowa.mp3", 0.5);
+    $("gra").classList.add("przepisane"); $("dalejBtn").disabled = true;
+    timerDalej = setTimeout(function(){ $("dalejBtn").disabled = false; }, 350);
+  }
+  function wPauzie(){ return $("gra").classList.contains("pauza"); }
+  function dalejPoBledzie(){ if(!$("gra").classList.contains("przepisane") || $("dalejBtn").disabled) return; klik(); nastepne(); }
+
+  function rozstrzygnij(odp){
+    if(zablokowane) return; zablokowane = true; clearTimeout(timer);
+    var czas = (performance.now() - start) / 1000, poprawna = biezacy[0] * biezacy[1], k = klucz(biezacy[0], biezacy[1]);
+    var pas = $("czasPasek"); pas.style.transition = "none"; pas.style.transform = getComputedStyle(pas).transform;
+    var o = $("odp"), info = $("info"), s = stat(k); odpowiedzi++;
+    if(odp !== null && parseInt(odp, 10) === poprawna){
+      var tr = trudnosc(biezacy[0], biezacy[1]), baza = BAZA + ZA_TRUDNOSC * tr;
+      var tempo = CZAS_S ? Math.max(0, 1 - czas / CZAS_S) : 0, mnoznik = 1 + (MNOZNIK_MAX - 1) * tempo;
+      seria++; var bonus = 1 + Math.min(SERIA_MAX, SERIA_BONUS * (seria - 1));
+      var zdobyte = Math.round(baza * mnoznik * bonus * (WSP_CZASU[CZAS_S] || 1));
+      punkty += zdobyte; dobre++; sumaCzas += czas; s.n++; s.czas += czas;
+      o.className = "odp dobra"; info.className = "info dobrze";
+      info.innerHTML = "<b>" + czas.toFixed(1) + " s</b> · trudność " + tr + " · +" + zdobyte + (bonus > 1 ? " (seria +" + Math.round((bonus - 1) * 100) + "%)" : "");
+      var pl = $("pktLeca"); pl.textContent = "+" + zdobyte; pl.classList.remove("pokaz"); void pl.offsetWidth; pl.classList.add("pokaz");
+      graj(seria > 0 && seria % 10 === 0 ? "piec-dobrych-odpowiedzi.mp3" : seria > 0 && seria % 5 === 0 ? "trzy-dobre-odpowiedzi.mp3" : "dobra-odpowiedz-podstawowa.mp3", 0.6);
+      timerNast = setTimeout(nastepne, czas < 1.5 ? 550 : 800);
+    } else {
+      seria = 0; zle++; s.zle++; doPowtorki[k] = (doPowtorki[k] || 0) + 1;
+      o.className = "odp zla"; if(odp === null) o.textContent = "";
+      info.className = "info zle"; info.textContent = odp === null ? "czas minął" : "";
+      graj("zla-odpowiedz.mp3", 0.6);
+      // wraca po 2–4 pytaniach (odwrócony losowo), a jeśli kolejka pusta — od razu
+      var poz = Math.min(kolejka.length, 2 + Math.floor(Math.random() * 3));
+      kolejka.splice(poz, 0, Math.random() < 0.5 ? biezacy : [biezacy[1], biezacy[0]]);
+      pauza(biezacy[0] + " × " + biezacy[1] + " = " + poprawna, jakMnozyc(biezacy[0], biezacy[1]));
+    }
+    zapiszStaty(); odswiezWynik();
+  }
+
+  $("dalejBtn").addEventListener("click", dalejPoBledzie);
+  $("pauzaStop").addEventListener("click", function(){
+    if(!wPauzie() || $("pauzaStop").disabled) return; klik(); $("gra").classList.remove("pauza");
+    clearTimeout(timer); clearTimeout(timerMalo); zablokowane = true; koniec(true);
+  });
+  // cyfra wchodzi w chwili naciśnięcia (pointerdown), więc szybkie stukanie, także dwoma palcami, niczego nie gubi
+  $("klawiatura").addEventListener("pointerdown", function(ev){
+    var b = ev.target.closest(".kl"); if(!b || b.dataset.k === "stop" || (ev.pointerType === "mouse" && ev.button)) return;
+    wpisz(b.dataset.k);
+  });
+  $("klawiatura").addEventListener("click", function(ev){
+    var b = ev.target.closest(".kl"); if(!b) return;
+    if(b.dataset.k !== "stop" && ev.detail) return;   // to stuknięcie obsłużył już pointerdown
+    if(b.dataset.k === "stop"){ clearTimeout(timer); zablokowane = true; koniec(true); return; }
+    wpisz(b.dataset.k);
+  });
+  // klawiatura fizyczna (na komputerze)
+  document.addEventListener("keydown", function(ev){
+    if(!$("gra").classList.contains("aktywna")) { if(ev.key === "Enter" && $("start").style.display !== "none" && !$("okno").classList.contains("otwarte")) $("graj").click(); return; }
+    if($("okno").classList.contains("otwarte")) return;
+    if($("gra").classList.contains("przepisane")){ if(!ev.repeat && (ev.key === "Enter" || ev.key === " ")){ ev.preventDefault(); dalejPoBledzie(); } return; }
+    if(ev.key >= "0" && ev.key <= "9") wpisz(ev.key);
+    else if(ev.key === "Backspace") wpisz("cofnij");
+  });
+
+  function gwiazdki(sredni, bledy, traf){
+    if(!CZAS_S){ return bledy === 0 ? 3 : traf >= 85 ? 2 : 1; }   // bez zegara liczy się sama trafność
+    if(bledy === 0 && sredni < 3) return 3;
+    if(traf >= 85 && sredni < 5) return 2;
+    return 1;
+  }
+  function koniec(przerwane){
+    biezacy = null; $("gra").className = "gra"; clearTimeout(timerDalej); clearTimeout(timerNast); clearTimeout(timerMalo);
+    var traf = odpowiedzi ? Math.round(dobre / odpowiedzi * 100) : 0, sredni = dobre ? sumaCzas / dobre : 0, gw = (przerwane && !odpowiedzi) ? 0 : gwiazdki(sredni, zle, traf);
+    var naTablice = !przerwane && CZAS_S > 0 && ILE === 20 && opcje.zakres !== "slabe";
+    var r = 0; try { r = parseInt(localStorage.getItem(rekordKlucz()) || "0", 10); } catch(e){}
+    var nowy = !przerwane && punkty > r; if(nowy){ try { localStorage.setItem(rekordKlucz(), String(punkty)); } catch(e){} }
+    if(!przerwane && gw === 3) graj("piec-dobrych-odpowiedzi.mp3");
+    if(!przerwane) dopiszHistorie({d: Date.now(), u: ustawieniaKlucz(), p: punkty, t: traf, s: Math.round(sredni * 100) / 100, b: zle, g: gw});
+    var k = $("koniec"); k.className = "koniec aktywna";
+    var pow = Object.keys(doPowtorki).sort(function(a, b){ return doPowtorki[b] - doPowtorki[a]; });
+    k.innerHTML =
+      '<div class="gwiazdki" aria-label="' + gw + ' z 3 gwiazdek">' + "★".repeat(gw) + '<span style="opacity:.25">' + "★".repeat(3 - gw) + '</span></div>' +
+      '<div class="duzy">' + punkty + ' pkt<small>' + (przerwane
+        ? "przerwane po " + odpowiedzi + " z " + rozmiarRundy + " pytań · bez rekordu"
+        : nowy ? "nowy rekord!" : "rekord: " + Math.max(r, punkty) + " pkt") + '</small></div>' +
+      '<div class="staty"><div class="stat"><b>' + traf + '%</b><span>trafność (' + dobre + ' z ' + odpowiedzi + ')</span></div>' +
+      '<div class="stat"><b>' + (dobre ? sredni.toFixed(1) + ' s' : '–') + '</b><span>średni czas dobrych' + (CZAS_S ? '' : ' (bez zegara)') + '</span></div>' +
+      '<div class="stat"><b>' + zle + '</b><span>' + (zle === 1 ? "błąd" : zle >= 2 && zle <= 4 ? "błędy" : "błędów") + '</span></div></div>' +
+      '<div class="akcje"><button class="szk marker" id="jeszcze" type="button">Jeszcze raz</button>' + (przerwane ? '' : '<button class="szk akcent" id="udostepnij" type="button">Wyślij wynik</button>') + '<button class="szk maly cichy" id="ustawienia" type="button">Zmień ustawienia</button></div>' +
+      (naTablice ? '<div class="sekcja"><div class="et">Najlepsi gracze</div><div id="tablica"></div></div>' : '') +
+      '<div class="sekcja">' + (pow.length ? '<div class="et">Do powtórki</div><div class="powtorka">' + pow.map(function(x){ var ab = x.split("x"); return "<span>" + ab[0] + " × " + ab[1] + " = " + (ab[0] * ab[1]) + "</span>"; }).join("") + '</div>' : '<div class="reka" style="text-align:center">bez błędów — tak trzymaj</div>') + '</div>' +
+      postepHTML() +
+      '<div class="sekcja"><div class="et">Twoja mapa tabliczki</div>' + mapa() + legendaMapy() + '</div>';
+    $("jeszcze").addEventListener("click", function(){ klik(); zacznij(); });
+    if(naTablice){
+      pobierzTablice($("tablica"));
+    }
+    // „Wyślij wynik": arkusz udostępniania telefonu (SMS, WhatsApp…), a bez niego — kopia do schowka
+    if(!przerwane) $("udostepnij").addEventListener("click", function(){
+      klik();
+      var p = profilObiekt(), nazwaCzasu = opcje.czas === "0" ? "bez czasu" : opcje.czas + " s", zakresy = {all:"cała tabliczka 1–10", latwe:"do 5", trudne:"trudne 6–9", slabe:"słabe punkty"};
+      var tekst = "Tabliczka mnożenia na czas · " + p.nazwa + "\n" +
+        "Ustawienia: " + nazwaCzasu + " na odpowiedź, " + zakresy[opcje.zakres] + ", " + opcje.ile + " pytań\n" +
+        "Wynik: " + punkty + " pkt" + (nowy ? " (nowy rekord!)" : "") + " · " + "★".repeat(gw) + "☆".repeat(3 - gw) + "\n" +
+        "Dobrych: " + dobre + " z " + odpowiedzi + " (" + traf + "%) · średni czas " + sredni.toFixed(1) + " s · błędów: " + zle + "\n" +
+        (pow.length ? "Do powtórki: " + pow.map(function(x){ var ab = x.split("x"); return ab[0] + "×" + ab[1]; }).join(", ") : "Bez błędów!");
+      if(navigator.share){ navigator.share({title:"Tabliczka mnożenia na czas", text:tekst}).catch(function(){}); }
+      else if(navigator.clipboard){ navigator.clipboard.writeText(tekst).then(function(){ $("udostepnij").textContent = "Skopiowano, wklej w wiadomości"; }, function(){ pytaj({tytul:"Twój wynik", tekst:tekst, anuluj:false}); }); }
+      else pytaj({tytul:"Twój wynik", tekst:tekst, anuluj:false});
+    });
+    $("ustawienia").addEventListener("click", function(){ klik(); k.classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy(); });
+    podepnijKody();
+    // bezpiecznik: gra pokazuje nowe punkty, więc rekordy odśwież
+    pokazRekordy();
+  }
+  // ====== POSTĘP: porównanie ostatnich rund z wcześniejszymi (te same ustawienia), wykres w SVG, lista rund ======
+  function sr(a, f){ return a.length ? a.reduce(function(x, y){ return x + f(y); }, 0) / a.length : 0; }
+  function opisTrybu(u){ var c = u.split(":"); return (c[0] === "0" ? "bez czasu" : c[0] + " s") + " · " + ({all:"cała", latwe:"do 5", trudne:"6–9", slabe:"słabe"}[c[1]] || c[1]) + " · " + c[2]; }
+  function postepHTML(){
+    var wszystkie = historia(), hUst = wszystkie.filter(function(x){ return x.u === ustawieniaKlucz(); });
+    var p = profilObiekt();
+    // przyciski kodu także przy pustej historii — świeży profil to właśnie moment,
+    // w którym wkleja się postęp z drugiego urządzenia (Wojtek 2026-09-08)
+    if(wszystkie.length < 1) return '<div class="sekcja"><div class="rekordy">' + e(p.nazwa) +
+      ': tu pojawi się historia i wykres postępu, gdy zagrasz rundę do końca. Masz postęp na innym urządzeniu? Wklej kod.</div>' +
+      '<div class="kody"><button class="szk maly cichy" type="button" id="kod-kopiuj">Kopiuj kod postępu</button><button class="szk maly cichy" type="button" id="kod-wklej">Wklej kod</button><button class="szk maly cichy kod-info" type="button" id="kod-info" aria-label="Po co kod postępu?" title="Po co kod postępu?">?</button></div></div>';
+    // wykres: te same ustawienia, a gdy ich za mało — wszystkie rundy (z plakietką trybu)
+    var h = hUst.length >= 2 ? hUst : wszystkie, teSame = hUst.length >= 2;
+    var ost = hUst.slice(-5), wcz = hUst.slice(-10, -5);
+    var trend = "";
+    if(wcz.length >= 5){
+      var dp = sr(ost, function(x){ return x.p; }) - sr(wcz, function(x){ return x.p; });
+      var dt = sr(ost, function(x){ return x.s; }) - sr(wcz, function(x){ return x.s; });
+      var dtr = sr(ost, function(x){ return x.t; }) - sr(wcz, function(x){ return x.t; });
+      trend = '<div class="trend">' +
+        '<div class="stat"><b class="' + (dp >= 0 ? "up" : "down") + '">' + (dp >= 0 ? "▲ +" : "▼ ") + Math.round(dp) + ' pkt</b><span>ostatnie 5 rund vs 5 wcześniejszych</span></div>' +
+        '<div class="stat"><b class="' + (dt <= 0 ? "up" : "down") + '">' + (dt <= 0 ? "▲ " : "▼ +") + dt.toFixed(1) + ' s</b><span>średni czas odpowiedzi' + (Math.abs(dtr) >= 1 ? ' · trafność ' + (dtr > 0 ? '+' : '') + Math.round(dtr) + '%' : '') + '</span></div></div>';
+    }
+    return '<div class="sekcja"><div class="et">Postęp · ' + e(p.nazwa) + (teSame ? '' : ' <small style="font-weight:400;color:var(--szary)">(wszystkie tryby)</small>') + '</div>' + trend + wykres(h.slice(-20)) +
+      '<div class="wykres-legenda"><span><i style="background:var(--akcent)"></i>punkty</span><span><i style="background:var(--marker)"></i>średni czas (s)</span></div></div>' +
+      '<div class="sekcja"><div class="et">Ostatnie rundy</div><div class="historia">' + wszystkie.slice(-8).reverse().map(function(x){
+        var d = new Date(x.d); var kiedy = d.toLocaleDateString("pl-PL", {day:"numeric", month:"short"}) + " " + d.toLocaleTimeString("pl-PL", {hour:"2-digit", minute:"2-digit"});
+        return '<div><span><b>' + x.p + ' pkt</b> · ' + x.t + '% · ' + x.s.toFixed(1) + ' s · ' + x.b + ' bł.</span><small>' + opisTrybu(x.u) + ' · ' + kiedy + '</small></div>';
+      }).join("") + '</div></div>' +
+      '<div class="kody"><button class="szk maly cichy" type="button" id="kod-kopiuj">Kopiuj kod postępu</button><button class="szk maly cichy" type="button" id="kod-wklej">Wklej kod</button><button class="szk maly cichy kod-info" type="button" id="kod-info" aria-label="Po co kod postępu?" title="Po co kod postępu?">?</button></div>';
+  }
+  function wykres(h){
+    var W = 340, H = 150, L = 34, R = 34, T = 12, B = 22, n = h.length;
+    var maxP = Math.max.apply(null, h.map(function(x){ return x.p; }).concat([1])), maxS = Math.max.apply(null, h.map(function(x){ return x.s; }).concat([1]));
+    function x(i){ return n === 1 ? (L + W - R) / 2 : L + (W - L - R) * i / (n - 1); }
+    var pP = h.map(function(v, i){ return x(i).toFixed(1) + "," + (T + (H - T - B) * (1 - v.p / maxP)).toFixed(1); }).join(" ");
+    var pS = h.map(function(v, i){ return x(i).toFixed(1) + "," + (T + (H - T - B) * (1 - v.s / maxS)).toFixed(1); }).join(" ");
+    var kropki = h.map(function(v, i){ return '<circle cx="' + x(i).toFixed(1) + '" cy="' + (T + (H - T - B) * (1 - v.p / maxP)).toFixed(1) + '" r="3" fill="#1D7A5F"/>'; }).join("");
+    var siatka = [0, .5, 1].map(function(f){ var y = T + (H - T - B) * (1 - f); return '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#E6DDCE" stroke-width="1"/><text x="' + (L - 4) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(maxP * f) + '</text><text x="' + (W - R + 4) + '" y="' + (y + 4) + '">' + (maxS * f).toFixed(1) + '</text>'; }).join("");
+    return '<svg class="wykres" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Wykres punktów i czasu z ostatnich rund">' + siatka +
+      '<polyline points="' + pS + '" fill="none" stroke="#F5A524" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<polyline points="' + pP + '" fill="none" stroke="#1D7A5F" stroke-width="2.5" stroke-linejoin="round"/>' + kropki +
+      '<text x="' + L + '" y="' + (H - 6) + '">' + n + ' ' + (n === 1 ? "runda" : n < 5 ? "rundy" : "rund") + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">→ teraz</text></svg>';
+  }
+  function podepnijKody(){
+    var kk = $("kod-kopiuj"), kw = $("kod-wklej"); if(!kk) return;
+    var ki = $("kod-info");
+    if(ki) ki.addEventListener("click", function(){ klik(); powiedz("Po co kod postępu?", "Wyniki, mapa i historia rund zapisują się tylko w tej aplikacji, na tym jednym urządzeniu. Nigdzie ich nie wysyłamy i nie ma tu żadnego logowania.\n\nKod postępu przenosi je gdzie indziej:\n1. Tutaj naciśnij „Kopiuj kod postępu” — długi ciąg znaków ląduje w schowku.\n2. Wyślij go sobie, na przykład wiadomością albo mailem.\n3. Na drugim telefonie czy komputerze otwórz tę grę, wybierz swój profil i naciśnij „Wklej kod”.\n\nPrzydaje się też jako kopia zapasowa: gdy usuniesz aplikację z telefonu, cały postęp znika, a z kodu da się go odtworzyć.\n\nKod się nie nadpisuje: postęp z obu urządzeń zostaje połączony. Statystyki się sumują, rundy z obu miejsc trafiają do historii (te same liczone raz), a z dwóch rekordów zostaje lepszy. Wklejaj do profilu tej samej osoby."); });
+    kk.addEventListener("click", function(){
+      var p = profilObiekt(); var pak = {profil:p, staty:staty, historia:historia(), rekordy:{}};
+      try { Object.keys(localStorage).forEach(function(k){ if(k.indexOf("tabliczka:rekord:" + p.id + ":") === 0) pak.rekordy[k.split(":").slice(3).join(":")] = localStorage.getItem(k); }); } catch(e){}
+      var kod = btoa(unescape(encodeURIComponent(JSON.stringify(pak))));
+      (navigator.clipboard ? navigator.clipboard.writeText(kod) : Promise.reject()).then(function(){ kk.textContent = "Skopiowano"; }, function(){ pytaj({tytul:"Kod postępu", tekst:kod, anuluj:false}); });
+    });
+    kw.addEventListener("click", function(){
+      pytaj({tytul:"Wklej kod postępu", tekst:"Kod skopiowany na drugim urządzeniu przyciskiem „Kopiuj kod postępu”.", pole:true, max:100000, ok:"Wczytaj"}).then(function(kod){ if(!kod) return;
+      try {
+        var pak = JSON.parse(decodeURIComponent(escape(atob(kod.trim())))); var p = profilObiekt();
+        // Łączymy, nie nadpisujemy (Wojtek 2026-09-08): postęp z telefonu i z komputera ma się zsumować.
+        var hist = czytaj("tabliczka:historia:" + p.id, []).concat(pak.historia || []), widziane = {}, scalona = [];
+        hist.sort(function(a, b){ return a.d - b.d; }).forEach(function(x){   // ta sama runda z obu urządzeń liczy się raz
+          var kl = x.d + ":" + x.p + ":" + x.u;
+          if(!widziane[kl]){ widziane[kl] = 1; scalona.push(x); }
+        });
+        var doszlo = scalona.length - czytaj("tabliczka:historia:" + p.id, []).length;
+        pisz("tabliczka:historia:" + p.id, scalona.slice(-300));
+        // ten sam kod wklejony drugi raz: nie doszła żadna runda, więc statystyk nie sumujemy ponownie
+        if(!(doszlo === 0 && (pak.historia || []).length)){
+          var moje = czytaj("tabliczka:staty:" + p.id, {}), obce = pak.staty || {};
+          Object.keys(obce).forEach(function(k){
+            var a = moje[k] || (moje[k] = {n:0, zle:0, czas:0}), b = obce[k] || {};
+            a.n += b.n || 0; a.zle += b.zle || 0; a.czas += b.czas || 0;
+          });
+          pisz("tabliczka:staty:" + p.id, moje);
+        }
+        Object.keys(pak.rekordy || {}).forEach(function(u){   // z dwóch rekordów zostaje lepszy
+          var klucz = "tabliczka:rekord:" + p.id + ":" + u, teraz = 0;
+          try { teraz = parseInt(localStorage.getItem(klucz) || "0", 10); } catch(e){}
+          var przyszly = parseInt(pak.rekordy[u], 10) || 0;
+          if(przyszly > teraz) localStorage.setItem(klucz, String(przyszly));
+        });
+        wczytajProfil();
+        powiedz("Połączone", "Postęp z kodu doszedł do profilu „" + p.nazwa + "”: " + doszlo + " nowych rund, "
+          + "statystyki zsumowane, rekordy zostały te lepsze. Nic nie zostało skasowane.").then(pokazPostep);
+      } catch(e){ powiedz("Hmm", "To nie wygląda na kod postępu."); }
+      });
+    });
+  }
+  // ====== NAJLEPSI GRACZE na tym telefonie: pełne rundy po 20 pytań ze wszystkich profili ======
+  function e(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function najlepsi(odKiedy){
+    var lista = [];
+    profile.lista.forEach(function(p){
+      czytaj("tabliczka:historia:" + p.id, []).forEach(function(r){
+        var u = r.u.split(":"); if(u[2] !== "20" || u[1] === "slabe" || u[0] === "0" || r.d < odKiedy) return;
+        lista.push({id:p.id, nick:p.nazwa, czas:u[0], zakres:u[1], p:r.p, t:r.t, s:r.s});
+      });
+    });
+    return lista.sort(function(a, b){ return b.p - a.p; }).slice(0, 20);
+  }
+  function pobierzTablice(cel){
+    var zakl = "tydzien";
+    function odswiez(){
+      var pn = new Date(); pn.setHours(0, 0, 0, 0); pn.setDate(pn.getDate() - (pn.getDay() + 6) % 7);
+      var lista = najlepsi(zakl === "tydzien" ? pn.getTime() : 0);
+      cel.innerHTML = '<div class="tab-prz"><button type="button" data-z="tydzien"' + (zakl === "tydzien" ? ' class="aktywny"' : '') + '>Ten tydzień</button><button type="button" data-z="zawsze"' + (zakl === "zawsze" ? ' class="aktywny"' : '') + '>Wszech czasów</button></div>' +
+        (lista.length ? '<div class="tablica">' + lista.map(function(w, i){
+          return '<div class="w' + (w.id === profilId() ? ' ja' : '') + '"><span class="nr">' + (i + 1) + '</span><span class="nick">' + e(w.nick) + '<small>' + w.czas + ' s · ' + ({all:"cała tabliczka", latwe:"do 5", trudne:"6–9"}[w.zakres] || w.zakres) + ' · ' + w.t + '% · ' + Number(w.s).toFixed(1) + ' s</small></span><span class="pkt">' + w.p + '</span></div>';
+        }).join("") + '</div>' : '<div class="rekordy">Jeszcze pusto. Zagraj pełną rundę (20 pytań).</div>');
+      cel.querySelectorAll(".tab-prz button").forEach(function(b){ b.addEventListener("click", function(){ klik(); zakl = b.dataset.z; odswiez(); }); });
+    }
+    odswiez();
+  }
+  function pokazNajlepsi(){
+    $("start").style.display = "none"; document.body.classList.remove("na-starcie");
+    var k = $("koniec"); k.className = "koniec aktywna";
+    k.innerHTML = '<div class="akcje"><button class="szk marker" id="jeszcze" type="button">Zagraj</button><button class="szk maly cichy" id="ustawienia" type="button">Wróć</button></div>' +
+      '<div><div class="et" style="margin-bottom:.5rem">Najlepsi gracze</div><div id="tablica"></div></div>';
+    $("jeszcze").addEventListener("click", function(){ klik(); zacznij(); });
+    $("ustawienia").addEventListener("click", function(){ klik(); k.classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy(); });
+    pobierzTablice($("tablica"));
+  }
+  $("najlepsi-btn").addEventListener("click", function(){ klik(); pokazNajlepsi(); });
+  function pokazPostep(){
+    $("start").style.display = "none"; document.body.classList.remove("na-starcie");
+    var k = $("koniec"); k.className = "koniec aktywna";
+    k.innerHTML = '<div class="akcje"><button class="szk marker" id="jeszcze" type="button">Zagraj</button><button class="szk maly cichy" id="ustawienia" type="button">Wróć</button></div>' +
+      postepHTML() + '<div><div style="font-family:var(--dysp);font-weight:700;margin-bottom:.35rem">Mapa tabliczki</div>' + mapa() + legendaMapy() + '</div>';
+    $("jeszcze").addEventListener("click", function(){ klik(); zacznij(); });
+    $("ustawienia").addEventListener("click", function(){ klik(); k.classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy(); });
+    podepnijKody();
+  }
+  $("postep-btn").addEventListener("click", function(){ klik(); pokazPostep(); });
+  // zasady punktacji — liczby brane z ustawień na górze pliku, żeby okienko nie rozjechało się z grą
+  $("zasady-btn").addEventListener("click", function(){
+    klik();
+    var tr = function(a, b){ return trudnosc(a, b); };
+    pytaj({tytul:"Jak liczą się punkty?", anuluj:false, ok:"Jasne", tekst:
+      "Każdy przykład ma trudność od 0 do 5. Liczby 1, 2 i 10 są łatwe (0), 3–5 średnie (1), 6–9 trudne (2), a pary " + PARY_TRUDNE.map(function(k){ return k.replace("x", "×"); }).join(", ") + " dostają jeszcze +1.\n\n" +
+      "Punkty za przykład = " + BAZA + " + " + ZA_TRUDNOSC + " × trudność. Na przykład 2 × 3 daje " + (BAZA + ZA_TRUDNOSC * tr(2, 3)) + " pkt, a 7 × 8 aż " + (BAZA + ZA_TRUDNOSC * tr(7, 8)) + " pkt.\n\n" +
+      "Tempo: odpowiedź od razu ×" + MNOZNIK_MAX + ", na ostatniej sekundzie ×1.\n" +
+      "Seria bez błędu: +" + Math.round(SERIA_BONUS * 100) + "% za każdą kolejną dobrą, najwyżej +" + Math.round(SERIA_MAX * 100) + "%.\n" +
+      "Tryb czasu: 20 s ×" + WSP_CZASU[20] + ", 10 s ×" + WSP_CZASU[10] + ", 7 s ×" + WSP_CZASU[7] + ", 5 s ×" + WSP_CZASU[5] + ".\n\n" +
+      "Błąd albo koniec czasu: 0 pkt, a przykład wraca za chwilę w tej samej rundzie.\n\n" +
+      "Bez czasu: nic cię nie goni i nie ma punktów za tempo, ale czas i tak jest mierzony — trafia do podsumowania rundy, do wykresu postępu i do mapy tabliczki. Runda w tym trybie nie wchodzi na tablicę najlepszych (×" + WSP_CZASU[0] + ").\n\n" +
+      "Runda 20 pytań (ta liczy się na tablicę) ma zawsze ten sam skład: cała tabliczka — 2 z trudności 0, 3 z 1, 5 z 2, 5 z 3, 2 z 4 i 3 z 5; łatwe 1–5 — 4 / 8 / 8; trudne 6–9 — 8 z trudności 4 i 12 z 5. Każdy gracz ma więc tyle samo punktów do zdobycia.\n\n" +
+      "Gwiazdki: ★★★ bez błędów i średnio poniżej 3 s; ★★ trafność co najmniej 85% i poniżej 5 s; ★ reszta."});
+  });
+  // Legenda kolorów mapy — JEDNO źródło, używane wszędzie, gdzie rysujemy mapę.
+  // (Wojtek 2026-09-12: „pod mapą nie ma żadnej legendy, nie wiadomo co znaczy czerwony, żółty, zielony”.)
+  function legendaMapy(){
+    return '<div class="legenda">' +
+      '<span><i style="background:#8FCBAE"></i>opanowane</span>' +
+      '<span><i style="background:#F7CF7A"></i>dobrze, ale wolno (≥ ' + WOLNO_S + ' s)</span>' +
+      '<span><i style="background:#F0A891"></i>z błędami — do poprawki</span>' +
+      '<span><i style="background:var(--papier2)"></i>jeszcze nie ćwiczone</span></div>';
+  }
+  function mapa(){
+    var h = '<div class="mapa"><div class="n">×</div>';
+    for(var b = 1; b <= 10; b++) h += '<div class="n">' + b + '</div>';
+    for(var a = 1; a <= 10; a++){
+      h += '<div class="n">' + a + '</div>';
+      for(var c = 1; c <= 10; c++){ var o = ocena(klucz(a, c)); h += '<div class="c ' + o + '" title="' + a + ' × ' + c + ' = ' + (a * c) + '">' + (a * c) + '</div>'; }
+    }
+    return h + '</div>';
+  }
+
+  $("graj").addEventListener("click", function(){ klik(); zacznij(); });
+})();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>

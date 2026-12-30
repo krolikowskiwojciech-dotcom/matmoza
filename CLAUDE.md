@@ -54,3 +54,11 @@ Użytkownik widzi nazwę **„Matematyka”** (nie „Matmoza”); nazwy repo, p
 - `narzedzia/matmoza.mjs` — wyrocznia NIEZALEŻNA od kodu aplikacji (własna arytmetyka na BigInt). Nie łącz jej z `js/`.
 - Podgląd lokalny na 127.0.0.1 nie ma tokenu, więc nie zapisuje wyników do prawdziwych danych. Nie testuj z tokenem.
 - Po każdej zmianie kodu podbij `CACHE` w `sw.js`, potem commit + push.
+
+## Tabliczka mnożenia (`tabliczka/`) — osobna aplikacja na ekran telefonu (Aniela)
+
+- Adres: https://matematyka.ogarnijmaterial.pl/tabliczka/ (własny manifest, ikona i `sw.js`; po zmianie kodu podbij `CACHE` w `tabliczka/sw.js`).
+- Wojtek 2026-12-30: wygląd i zasady dokładnie ze starej gry „Tabliczka mnożenia na czas” (Baloo 2, Lexend, klocki, duże klawisze,
+  czas na odpowiedź, bez „Sprawdź”). Nie przerabiać na wygląd Matematyki. Dodane tylko: przepisanie wyniku po błędzie
+  i „Najlepsi gracze” z osób na tym telefonie. Wyniki są tylko w pamięci telefonu (`tabliczka:*`, `gracz:profile`).
+- `sw.js` Matematyki omija adres `tabliczka/`, a każdy `sw.js` kasuje tylko własne pamięci (`matmoza-*`, `tabliczka-*`).
