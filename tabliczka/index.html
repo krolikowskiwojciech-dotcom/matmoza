@@ -299,6 +299,8 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
 
+  var WERSJA = 5;   // ta sama liczba co CACHE w sw.js; podbij obie po każdej zmianie
+
   // ====== USTAWIENIA (tu się kręci gałkami) ======
   var CZAS_S = 7;               // czas na odpowiedź (nadpisywany wyborem na starcie)
   var ILE = 20;                 // pytań w rundzie: dokładnie tyle, błędne nie wracają w tej samej rundzie (Wojtek 2026-12-30)
@@ -319,20 +321,25 @@
   var DZWIEKI = "audio/", dzwiekWl = czytaj("tabliczka:dzwiek", true), kontekst = null, probki = {};
   // bez tego iPhone z wyciszonym dzwonkiem nie gra dźwięków Web Audio (tak samo w Angielskim i Biologii)
   try { if(navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
+  var probkiWczytane = false;
   function odblokujDzwiek(){
     var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
-    if(!kontekst){
-      try { kontekst = new AC(); } catch(e){ return; }
-      ["klik-klocek", "klik-cofniecie", "dobra-odpowiedz-podstawowa", "zla-odpowiedz", "trzy-dobre-odpowiedzi", "piec-dobrych-odpowiedzi"].forEach(function(n){
-        fetch(DZWIEKI + n + ".mp3").then(function(r){ return r.arrayBuffer(); })
-          .then(function(b){ kontekst.decodeAudioData(b, function(p){ probki[n + ".mp3"] = p; }, function(){}); }).catch(function(){});
-      });
-    }
+    if(!kontekst){ try { kontekst = new AC(); } catch(e){ return; } }
     if(kontekst.state !== "running") kontekst.resume().catch(function(){});
+    if(probkiWczytane) return; probkiWczytane = true;
+    ["klik-klocek", "klik-cofniecie", "dobra-odpowiedz-podstawowa", "zla-odpowiedz", "trzy-dobre-odpowiedzi", "piec-dobrych-odpowiedzi"].forEach(function(n){
+      fetch(DZWIEKI + n + ".mp3").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function(b){ kontekst.decodeAudioData(b, function(p){ probki[n + ".mp3"] = p; }, function(){ probkiWczytane = false; }); }).catch(function(){ probkiWczytane = false; });
+    });
   }
-  document.addEventListener("pointerdown", odblokujDzwiek, true);
-  document.addEventListener("touchend", odblokujDzwiek, {capture:true, passive:true});   // iPhone włącza dźwięk dopiero przy puszczeniu palca
+  // jak w Angielskim: iPhone włącza dźwięk dopiero przy puszczeniu palca
+  document.addEventListener("touchend", odblokujDzwiek, {capture:true, passive:true});
   document.addEventListener("click", odblokujDzwiek, true);
+  // po powrocie z tła iPhone potrafi zostawić niemy odtwarzacz, więc przy następnym dotknięciu powstaje nowy
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden || !kontekst) return;
+    var stary = kontekst; kontekst = null; try { stary.close().catch(function(){}); } catch(e){}
+  });
   function graj(nazwa, glosnosc){
     if(!dzwiekWl || !kontekst || !probki[nazwa]) return;
     try { var z = kontekst.createBufferSource(), g = kontekst.createGain(); z.buffer = probki[nazwa]; g.gain.value = glosnosc || 0.7; z.connect(g); g.connect(kontekst.destination); z.start(); } catch(e){}
@@ -344,7 +351,7 @@
 
   function naStart(){
     clearTimeout(timer); clearTimeout(timerMalo); clearTimeout(timerNast); zablokowane = true; biezacy = null;
-    $("gra").className = "gra"; $("koniec").classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy();
+    $("gra").className = "gra"; $("koniec").classList.remove("aktywna"); $("start").style.display = "grid"; document.body.classList.add("na-starcie"); pokazRekordy(); sprawdzWersje();
   }
   // to samo pytanie od nowa, z pełnym zegarem (po okienku albo po powrocie do aplikacji)
   function ponowPytanie(){ kolejka.unshift(biezacy); nr--; nastepne(); }
@@ -867,6 +874,18 @@
   }
 
   $("graj").addEventListener("click", function(){ klik(); zacznij(); });
+
+  // ---------- nowa wersja: gra sama się odświeża, ale tylko na ekranie startowym ----------
+  function sprawdzWersje(){
+    fetch("./?wersja", {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
+      var m = t.match(/var WERSJA = (\d+);/); if(!m || +m[1] <= WERSJA) return;
+      if(!document.body.classList.contains("na-starcie") || $("okno").classList.contains("otwarte")) return;
+      if(sessionStorage.getItem("tabliczka:odswiezono") === m[1]) return;   // jedna próba na wersję, bez pętli
+      sessionStorage.setItem("tabliczka:odswiezono", m[1]); location.reload();
+    }).catch(function(){});
+  }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) sprawdzWersje(); });
+  sprawdzWersje();
 })();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
