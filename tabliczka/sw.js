@@ -1,7 +1,7 @@
 // Gra otwiera się z sieci (najwyżej 2,5 s czekania), a bez internetu z pamięci. Reszta z pamięci, odświeżana w tle.
 // Po zmianie kodu podbij CACHE i WERSJA w index.html (ta sama liczba).
 // Ta sama domena co Matematyka, więc kasujemy tylko własne wersje (przedrostek „tabliczka-”).
-const CACHE = 'tabliczka-v5';
+const CACHE = 'tabliczka-v6';
 const PLIKI = ['./', 'manifest.webmanifest', 'ikony/ikona-180.png', 'ikony/ikona-192.png', 'ikony/ikona-512.png',
   'audio/klik-klocek.mp3', 'audio/klik-cofniecie.mp3', 'audio/dobra-odpowiedz-podstawowa.mp3', 'audio/zla-odpowiedz.mp3',
   'audio/trzy-dobre-odpowiedzi.mp3', 'audio/piec-dobrych-odpowiedzi.mp3'];
